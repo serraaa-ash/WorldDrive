@@ -22,6 +22,7 @@ https://serraaa-ash.github.io/WorldDrive/ — no hace falta instalar nada.
 - `src/osm-vivo.js`: búsqueda (Nominatim), descarga de la zona (Overpass), altura del terreno (Open-Meteo) y conversión de OpenStreetMap a datos del juego.
 - `src/juego.js`: el juego.
 - `src/coche-rs6.js`, `public/modelos/`: modelos 3D de los vehículos.
+- `src/piloto.js`: el piloto, colocado en cada vehículo con cinemática inversa (manos al volante o al manillar, pies a los pedales).
 - `public/sonidos/`: grabaciones de los motores.
 
 ## Créditos
@@ -36,3 +37,5 @@ Proyecto personal, sin uso comercial (el modelo del Audi tiene licencia no comer
 - Modelo «tmax turbo 530» de Ritowelchapio (Sketchfab), licencia CC BY 4.0, recoloreado en negro.
 - Modelo «2022 Yamaha YZ450F» de Res1n (Sketchfab), licencia CC BY 4.0.
 - Modelo «2020 ABT Sportline Audi RS6-R» de Ddiaz Design (Sketchfab), licencia CC BY-NC-SA 4.0 (sin uso comercial), repintado en negro mate.
+- Modelo «Mercedes W13 Concept F1» de vecarz (Sketchfab), licencia CC BY 4.0.
+- Modelo «Race Car Driver - Low Poly» de tomkart (Sketchfab), licencia CC BY 4.0, recoloreado en negro y azul eléctrico y articulado por código para cada vehículo.

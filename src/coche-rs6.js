@@ -56,7 +56,11 @@ function separarVolante(m, tilt) {
     const v = new THREE.Mesh(g2, o.material); v.castShadow = o.castShadow; v.renderOrder = 10;   // se dibuja después del salpicadero: si no, en posición recta queda tapado
     new THREE.Matrix4().multiplyMatrices(invP, o.matrixWorld).decompose(v.position, v.quaternion, v.scale); piv.add(v);
   }
-  return ang => { piv.quaternion.copy(q0); piv.rotateZ(ang); };
+  // aro: copia del giro del volante limitada a ±75°, de él cuelgan las manos del piloto (más allá, las manos se cambian de sitio)
+  const aro = new THREE.Group(); aro.position.copy(piv.position); aro.quaternion.copy(q0); tilt.add(aro);
+  const girar = ang => { piv.quaternion.copy(q0); piv.rotateZ(ang); aro.quaternion.copy(q0); aro.rotateZ(Math.max(-1.3, Math.min(1.3, ang))); };
+  girar.aro = aro;
+  return girar;
 }
 
 export function montarRS6(url, { root, tilt, wheels, tail, vista, propias: prop, onListo }) {
