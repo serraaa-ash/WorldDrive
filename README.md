@@ -14,16 +14,7 @@ Necesita internet: la ciudad 3D, el buscador, la descarga de calles y el mapa de
 
 ## Jugar online
 
-https://serraaa-ash.github.io/WorldDrive/ — no hace falta instalar nada. La primera vez pega tu token de Cesium ion en la pantalla de inicio (se queda guardado en ese navegador).
-
-## Arrancar en tu PC
-
-- `arrancar.bat` si el ordenador tiene Node.js instalado.
-- `jugar.bat` usa el Node portátil: el de esta carpeta si existe, o el de la carpeta `al-volante` de al lado.
-
-El token de Cesium ion va en `.env` (`VITE_CESIUM_TOKEN=...`); copia `.env.example` a `.env` y pega el tuyo (es gratis en cesium.com/ion). También se puede pegar en la pantalla de inicio. El `.env` no se sube al repositorio.
-
-Sin los .bat: `npm install --legacy-peer-deps` y `npm run dev`.
+https://serraaa-ash.github.io/WorldDrive/ — no hace falta instalar nada.
 
 ## Archivos
 
