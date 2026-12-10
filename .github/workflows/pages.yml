@@ -24,8 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --legacy-peer-deps
-      # Sin token: en la web publicada se pega el token de Cesium en la pantalla de inicio (se queda guardado en el navegador)
+      # Token de Cesium solo para la web (limitado a serraaa-ash.github.io), guardado como secreto del repo
       - run: npm run build
+        env:
+          VITE_CESIUM_TOKEN: ${{ secrets.VITE_CESIUM_TOKEN }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
