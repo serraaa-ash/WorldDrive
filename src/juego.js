@@ -797,8 +797,8 @@ async function initAudio(){if(audio)return;const ac=new (window.AudioContext||wi
   try{const url=URL.createObjectURL(new Blob([ENGINE_SRC],{type:'application/javascript'}));await ac.audioWorklet.addModule(url);
     A.eng=new AudioWorkletNode(ac,'motor',{outputChannelCount:[1]});A.sg=ac.createGain();A.eng.connect(A.sg);A.sg.connect(A.lp);A.ready=true;}catch(e){console.warn('Motor sintetizado no disponible',e);}
   // banco de bucles grabados: varios trozos a distintas vueltas por vehículo (public/sonidos/banco.json)
-  fetch('/sonidos/banco.json').then(r=>r.ok?r.json():null).then(async B=>{if(!B)return;for(const k of Object.keys(SND_FILE)){const list=B[SND_FILE[k]];if(!list||!list.length)continue;
-      const items=[];for(const it of list){try{const buf=await fetch('/sonidos/'+it.f).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b));items.push({buf,f0:it.rpm||it.f0,byRpm:!!it.rpm});}catch(_){}}
+  fetch(import.meta.env.BASE_URL+'sonidos/banco.json').then(r=>r.ok?r.json():null).then(async B=>{if(!B)return;for(const k of Object.keys(SND_FILE)){const list=B[SND_FILE[k]];if(!list||!list.length)continue;
+      const items=[];for(const it of list){try{const buf=await fetch(import.meta.env.BASE_URL+'sonidos/'+it.f).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b));items.push({buf,f0:it.rpm||it.f0,byRpm:!!it.rpm});}catch(_){}}
       if(items.length)A.files[k]=items.sort((a,b)=>a.f0-b.f0);}}).catch(()=>{});
   A.master.gain.setTargetAtTime(game.sound?0.9:0,ac.currentTime,0.1);}
 function toggleSound(force){game.sound=force!==undefined?force:!game.sound;try{localStorage.setItem(PFX+'sonido',game.sound?'on':'off');}catch(_){}

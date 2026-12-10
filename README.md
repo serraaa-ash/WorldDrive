@@ -12,7 +12,11 @@ Simulador de conducción en el navegador por calles reales de cualquier sitio de
 
 Necesita internet: la ciudad 3D, el buscador, la descarga de calles y el mapa del GPS vienen de la red.
 
-## Arrancar
+## Jugar online
+
+https://serraaa-ash.github.io/WorldDrive/ — no hace falta instalar nada. La primera vez pega tu token de Cesium ion en la pantalla de inicio (se queda guardado en ese navegador).
+
+## Arrancar en tu PC
 
 - `arrancar.bat` si el ordenador tiene Node.js instalado.
 - `jugar.bat` usa el Node portátil: el de esta carpeta si existe, o el de la carpeta `al-volante` de al lado.
