@@ -3,6 +3,9 @@
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+// los modelos de los vehículos van comprimidos con Draco en la web publicada
+const DRACO_URL='https://www.gstatic.com/draco/versioned/decoders/1.5.7/';let vehDraco=null;
+const vehLoader=()=>{if(!vehDraco)vehDraco=new DRACOLoader().setDecoderPath(DRACO_URL);return new GLTFLoader().setDRACOLoader(vehDraco);};
 import { montarRS6 } from './coche-rs6.js';
 import { alturaSuelo } from './osm-vivo.js';
 import * as TR from '3d-tiles-renderer';
@@ -580,7 +583,7 @@ function buildScooter(){const root=new THREE.Group(),tilt=new THREE.Group();root
   const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.set(1.0,1,2.6);sh.position.y=0.04;root.add(sh);
   const wheels=[{w:fw,r:0.3},{w:rw,r:0.3}];
   // TMAX 530 (modelo de Ritowelchapio, CC BY 4.0, recoloreado): sustituye a la carrocería dibujada en cuanto carga
-  let cargado=false;const cargar=()=>{if(cargado)return;cargado=true;new GLTFLoader().load(import.meta.env.BASE_URL+'modelos/tmax.glb',gl=>{
+  let cargado=false;const cargar=()=>{if(cargado)return;cargado=true;vehLoader().load(import.meta.env.BASE_URL+'modelos/tmax.glb',gl=>{
     const m=gl.scene;let fN=null,rN=null;
     m.traverse(o=>{if(o.name==='rueda_delantera')fN=o;if(o.name==='rueda_trasera')rN=o;
       if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material&&o.material.name==='piloto')o.material=tailM;}});
@@ -623,7 +626,7 @@ function buildCross(){const root=new THREE.Group(),tilt=new THREE.Group();root.a
   const out={root,tilt,steer,rider,tail:new THREE.MeshBasicMaterial(),wheels,eye:new THREE.Vector3(0,1.68,0.18),fpPitch:-0.4};const eyeY=out.eye;
   // Yamaha YZ450F 2022 (modelo de Res1n, CC BY 4.0): sustituye a la cross dibujada en cuanto carga.
   // El modelo trae esqueleto: la dirección y las dos ruedas son huesos, así que se cuelgan de pivotes del juego.
-  let cargado=false;out.cargar=()=>{if(cargado)return;cargado=true;new GLTFLoader().load(import.meta.env.BASE_URL+'modelos/yz450f.glb',gl=>{
+  let cargado=false;out.cargar=()=>{if(cargado)return;cargado=true;vehLoader().load(import.meta.env.BASE_URL+'modelos/yz450f.glb',gl=>{
     const m=gl.scene,box=new THREE.Group();box.rotation.y=-Math.PI/2;box.position.y=0.02;box.add(m);
     m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
     for(const c of[...tilt.children])if(c!==rider)c.visible=false;for(const c of[...steer.children])c.visible=false;
@@ -929,7 +932,7 @@ function carGearbox(dt,u,up,down){const V=VV;const rw=V.rw;const wheelRpm=Math.a
 function stepPlayer(dt){const inp=game.started&&!game.over&&!game.mapOpen;const shift=inp&&(keys.ShiftLeft||keys.ShiftRight);const V=VV,g=9.81;const SPC=SPORT_ON&&!V.bike;const MU=V.mu*(ARC?1.6:1)*(SPC?1.3:1),IZ=ARC?0.6:1;   // modo sport del coche: más agarre, más potencia y más estabilidad
   const up=inp&&(keys.KeyW||keys.ArrowUp||touch.G),down=inp&&(keys.KeyS||keys.ArrowDown||touch.B),left=inp&&(keys.KeyA||keys.ArrowLeft||touch.L),right=inp&&(keys.KeyD||keys.ArrowRight||touch.R),hb=inp&&keys.Space;
   let fx=Math.cos(player.h),fz=Math.sin(player.h);let u=player.vx*fx+player.vz*fz,v=player.vx*(-fz)+player.vz*fx,r=player.r||0;
-  const target=(right?1:0)-(left?1:0);const rate=target?(ARC?(V.bike?9:9):(V.bike?6:5.5))/(1+Math.abs(u)/(ARC?70:50)):(ARC?10:7);player.steer+=clamp(target-player.steer,-rate*dt,rate*dt);
+  const target=(right?1:0)-(left?1:0);const rate=target?(ARC?(V.bike?9:7):(V.bike?6:5))/(1+Math.abs(u)/(V.bike?(ARC?70:50):(ARC?30:26))):(ARC?10:7);player.steer+=clamp(target-player.steer,-rate*dt,rate*dt);
   const L=V.a+V.b,m=V.m;let ax=0,ay=0;
   // pedal de freno con subida progresiva (0,12 s) y suelta rápida
   const rev=!V.bike&&player.gear<0;const brakeIn=V.bike?(down&&u>0.2):(rev?(up&&u<-0.2):(down&&u>0.2));
@@ -940,7 +943,7 @@ function stepPlayer(dt){const inp=game.started&&!game.over&&!game.mapOpen;const 
     const drag=0.5*1.2*V.CdA*u*Math.abs(u)+V.Crr*m*g*Math.tanh(u*3)+m*g*Math.sin(player.slope);
     if(!V.bike){
       // dirección: el volante llega hasta el ángulo útil (máximo agarre), nunca más allá
-      const dl=Math.min(V.dmax,Math.atan(L*MU*g/Math.max(u*u,0.01))+0.12)*(SPC?clamp(1-sp/90,0.55,1):1);const delta=player.steer*dl;
+      const dl=Math.min(V.dmax,Math.atan(L*MU*g/Math.max(u*u,0.01))+0.12*clamp(1-sp/40,0.4,1))*(SPC?clamp(1-sp/90,0.55,1):1);const delta=player.steer*dl;
       const Fzf=Math.max(m*g*0.12,m*g*V.b/L-m*ax*V.hcg/L),Fzr=Math.max(m*g*0.12,m*g*V.a/L+m*ax*V.hcg/L);
       const latLoss=1-0.07*Math.min(1.4,Math.abs(ay)/g);   // sensibilidad a la carga: el reparto lateral resta agarre
       const muF=MU*latLoss,muR=MU*latLoss;
@@ -949,9 +952,12 @@ function stepPlayer(dt){const inp=game.started&&!game.over&&!game.mapOpen;const 
       if(player.shiftT<=0){const ratio=rev?V.gearR:V.gears[player.gear-1];const T=(thr?(player.rpm<V.redline?TQ(player.rpm,V):0):-V.engBrake*(ARC?2:1)*(player.rpm/V.redline))*(SPC&&thr?1.75:1);
         Fdrive=T*ratio*V.final*0.88/V.rw*(rev?-1:1);if(!thr&&sp<1.5)Fdrive=0;}
       if(!rev&&u>(SPC?88:V.vmax))Fdrive=Math.min(Fdrive,0);if(rev&&u<-6)Fdrive=Math.max(Fdrive,0);   // marcha atrás limitada a unos 20 km/h
-      let Fdf=Fdrive*V.split,Fdr=Fdrive*(1-V.split);Fdf=clamp(Fdf,-muF*Fzf,muF*Fzf);Fdr=clamp(Fdr,-muR*Fzr,muR*Fzr);   // control de tracción
+      // control de tracción: cada eje empuja solo con el agarre que le deja la curva; lo que sobra atrás pasa delante (quattro)
+      const latF=Math.min(1,Math.abs(player.fyF||0)/(muF*Fzf)),latR=Math.min(1,Math.abs(player.fyR||0)/(muR*Fzr));
+      const okF=Math.sqrt(Math.max(0.12,1-latF*latF)),okR=Math.sqrt(Math.max(0.12,1-latR*latR)),tcF=muF*Fzf*okF*0.92,tcR=muR*Fzr*okR*0.85;
+      let Fdf=Fdrive*V.split,Fdr=clamp(Fdrive*(1-V.split),-tcR,tcR);Fdf=clamp(Fdf+Fdrive*(1-V.split)-Fdr,-tcF,tcF);
       // frenos con ABS: cada eje frena como mucho lo que su agarre permite
-      const bm=ARC?1+sp/45:1;const dem=player.brakeP*(ARC?1.8:1.25)*bm*m*g;let Fbf=Math.min(dem*0.62,muF*Fzf*0.96*bm),Fbr=Math.min(dem*0.38,muR*Fzr*0.96*bm);let rearCap=1;
+      const bm=ARC?1+sp/45:1;const dem=player.brakeP*(ARC?1.8:1.25)*bm*m*g;let Fbf=Math.min(dem*0.62,muF*Fzf*0.96*bm*Math.max(0.55,okF)),Fbr=Math.min(dem*0.38,muR*Fzr*0.96*bm*Math.max(0.3,okR));let rearCap=1;
       if(hb){Fbr=muR*Fzr*0.75;rearCap=0.3;}
       if(sp<0.4&&(player.brakeP>0.1||hb)){u*=0.5;Fbf=Fbr=0;}
       const Fxf=Fdf-Fbf*sg,Fxr=Fdr-Fbr*sg;
@@ -959,12 +965,15 @@ function stepPlayer(dt){const inp=game.started&&!game.over&&!game.mapOpen;const 
       if(sp>0.5){const af=Math.atan2(v+V.a*r,sp)-delta*sg,ar=Math.atan2(v-V.b*r,sp);
         const capF=muF*Fzf*Math.sqrt(Math.max(0.05,1-(Fxf/(muF*Fzf))**2)),capR=muR*Fzr*rearCap*Math.sqrt(Math.max(0.05,1-(Fxr/(muR*Fzr))**2));
         Fyf=-capF*pac(af,V.B);Fyr=-capR*pac(ar,V.B*(hb?0.6:1));}
+      player.fyF=Fyf;player.fyR=Fyr;
       const cd=Math.cos(delta),sd=Math.sin(delta);
       const du=(Fxf*cd-Fyf*sd+Fxr-drag)/m+v*r,dv=(Fyf*cd+Fxf*sd+Fyr)/m-u*r,dr=(V.a*(Fyf*cd+Fxf*sd)-V.b*Fyr)/(V.Iz*IZ);
       u+=du*h;v+=dv*h;r+=dr*h;
       const kin=u<-0.3?1:clamp(1-sp/3,0,1);if(kin>0){r=lerp(r,u*Math.tan(delta)/L,kin);v*=1-kin*0.6;}
       // control de estabilidad suave (como el ESP de serie): solo corrige derrapes grandes sin freno de mano
-      if(!hb){const beta=Math.atan2(v,Math.max(sp,1));if(Math.abs(beta)>(ARC?0.08:0.12)){v*=Math.exp(-(ARC?6:3)*h);r*=Math.exp(-1.5*h);}}
+      if(!hb&&sp>2){const beta=Math.atan2(v,sp);const rMax=MU*g/sp,rT=clamp(u*Math.tan(delta)/L,-rMax,rMax),er=r-rT;
+        if(Math.abs(er)>0.03)r-=Math.sign(er)*Math.min(Math.abs(er)-0.03,(ARC?9:5)*Math.abs(er)*h);
+        if(Math.abs(beta)>(ARC?0.05:0.07))v*=Math.exp(-(ARC?8:5)*h);}
       // sport: el coche va pegado al suelo, la guiñada sigue a la dirección y el derrape se corta mucho antes
       if(SPC&&sp>3){const rk=u*Math.tan(delta)/L;r=lerp(r,rk,Math.min(1,h*6));v*=Math.exp(-4*h);}
       ax=du-v*r;ay=dv+u*r;}

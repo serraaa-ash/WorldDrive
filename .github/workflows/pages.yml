@@ -28,6 +28,14 @@ jobs:
       - run: npm run build
         env:
           VITE_CESIUM_TOKEN: ${{ secrets.VITE_CESIUM_TOKEN }}
+      # Comprime la geometría de los vehículos con Draco (las texturas no se tocan) solo en la web publicada
+      - name: Comprimir modelos de los vehículos
+        run: |
+          for f in dist/modelos/*.glb; do
+            npx --yes @gltf-transform/cli@4 draco "$f" "$f" --method sequential \
+              --quantize-position 14 --quantize-normal 10 --quantize-texcoord 14 --quantize-color 10 --quantize-generic 12
+          done
+          node scripts/comprobar-modelos.mjs public/modelos dist/modelos
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

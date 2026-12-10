@@ -2,6 +2,7 @@
 // Pintura negra mate, llantas negras, pinzas rojas y lunas tintadas, como en la foto.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
 const ESCALA = 100, DZ = -0.073, RADIO = 0.366;
 
@@ -60,7 +61,7 @@ function separarVolante(m, tilt) {
 
 export function montarRS6(url, { root, tilt, wheels, tail, vista, propias: prop, onListo }) {
   const propias = prop || [...tilt.children];   // piezas del coche dibujado que se ocultan
-  new GLTFLoader().load(url, gl => {
+  new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')).load(url, gl => {
     const m = gl.scene; m.scale.setScalar(ESCALA); m.position.z = DZ;
     m.traverse(o => { if (o.isMesh) { o.castShadow = /Paint|Base|w3DWheel/.test(o.material.name); o.receiveShadow = false; pintar(o, tail); } });   // sombra solo de carrocería y ruedas: el interior no hace falta y cuesta FPS
     // lunas: desde fuera se ven tintadas por las dos caras; desde el asiento solo la cara exterior, para ver la calle
