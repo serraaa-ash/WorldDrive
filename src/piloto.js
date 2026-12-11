@@ -91,7 +91,8 @@ export function crearPiloto(gltfScene) {
     raiz, art, cabeza,
     // cfg: { cadera:[x,y,z], recline: giro de la pelvis (rad, + hacia atrás), espalda: giro extra de la cintura,
     //        cabeza: inclinación de la mirada, manos:[Object3D izq, Object3D der], pies:[Object3D izq, Object3D der],
-    //        codos:[x,y,z] y rodillas:[x,y,z] (hacia dónde apuntan, respecto a la cadera), puntaPie: dirección de la punta del pie }
+    //        codos:[x,y,z] y rodillas:[x,y,z] (hacia dónde apuntan, respecto a la cadera), puntaPie: dirección de la punta del pie,
+    //        puno: hacia dónde van los dedos del guante (espacio del padre del ancla, x se refleja en la mano derecha) }
     poner(c) {
       cfg = c; raiz.position.fromArray(c.cadera); raiz.rotation.set(-(c.recline || 0), 0, 0);
       pil.actualizar();
@@ -122,8 +123,16 @@ export function crearPiloto(gltfScene) {
         if (cfg.manos && cfg.manos[s]) {
           cfg.manos[s].getWorldPosition(wt);
           wp.set(cfg.cadera[0] + cfg.codos[0] * sg, cfg.cadera[1] + cfg.codos[1], cfg.cadera[2] + cfg.codos[2]); esp.localToWorld(wp);
-          // el antebrazo y el guante van rectos: el centro del guante va al punto de agarre
-          ik(art['hombro' + k], art['codo' + k], art['mano' + k], wt, wp);
+          if (cfg.puno) {
+            // agarre: el puño se cierra sobre el volante/manillar. La muñeca se coloca detrás del punto de agarre
+            // y el guante se orienta según cfg.puno (dirección de los dedos, en el espacio del padre del ancla)
+            const dir = new THREE.Vector3(cfg.puno[0] * sg, cfg.puno[1], cfg.puno[2]).transformDirection(cfg.manos[s].parent.matrixWorld);
+            const lm = art['muneca' + k].getWorldPosition(ws).distanceTo(art['mano' + k].getWorldPosition(_t));
+            const W = wt.clone().addScaledVector(dir, -lm);
+            ik(art['hombro' + k], art['codo' + k], art['muneca' + k], W, wp);
+            const M = art['muneca' + k].getWorldPosition(ws), H = art['mano' + k].getWorldPosition(_t);
+            girar(art['muneca' + k], H.sub(M).normalize(), dir);
+          } else ik(art['hombro' + k], art['codo' + k], art['mano' + k], wt, wp);
         }
         if (cfg.pies && cfg.pies[s]) {
           cfg.pies[s].getWorldPosition(wt);
