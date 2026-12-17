@@ -345,7 +345,7 @@ function carGroup(kind,paint,opts){const g=carGeos(kind,opts);const grp=new THRE
   const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.set(g.wid+0.9,1,g.len+0.9);sh.position.y=0.04;grp.add(sh);scene.add(grp);return{grp,body,len:g.len,wid:g.wid};}
 
 /* =========================================================
-   VEHÍCULOS DEL JUGADOR: todoterreno, maxiscooter y moto de cross
+   VEHÍCULOS DEL JUGADOR: todoterreno, maxiscooter, Honda Africa Twin y F1
    (diseños propios, con formas redondeadas)
    ========================================================= */
 const player={x:0,z:0,h:0,vx:0,vz:0,steer:0,braking:false,pitch:0,roll:0,lastFs:0,acc:0,gy:0,slope:0,r:0,lean:0,pv:0,rv:0,ax:0,ay:0};
@@ -601,7 +601,7 @@ function buildScooter(){const root=new THREE.Group(),tilt=new THREE.Group();root
   },undefined,e=>console.warn('No se pudo cargar la TMAX, se queda la scooter dibujada',e));};
   const out={root,tilt,steer,rider,tail:tailM,wheels,eye:new THREE.Vector3(0,1.6,-0.18),fpPitch:-0.26,cargar};return out;}
 
-/* ---------- moto de cross 125: azul eléctrico, llantas negras de radios ---------- */
+/* ---------- moto trail (Honda Africa Twin azul; esta es la que se ve mientras carga el modelo) ---------- */
 function buildCross(){const root=new THREE.Group(),tilt=new THREE.Group();root.add(tilt);const W=C('#ffffff');
   const pt=new GB(),dk=new GB(),mt=new GB(),ac=new GB();const DK=C('#1a1b1d'),AL=C('#c4c8cc'),T=C('#0b0c10');
   bikeTube(mt,[[0,1.0,0.5],[0,0.92,0.2],[0,0.84,-0.12]],0.035,AL);bikeTube(mt,[[0,0.98,0.5],[0,0.7,0.42],[0,0.42,0.26],[0,0.34,-0.05]],0.03,AL);
@@ -630,24 +630,27 @@ function buildCross(){const root=new THREE.Group(),tilt=new THREE.Group();root.a
   const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.set(0.9,1,2.4);sh.position.y=0.04;root.add(sh);
   const wheels=[{w:fw,r:0.36},{w:rw,r:0.34}];
   const out={root,tilt,steer,rider,tail:new THREE.MeshBasicMaterial(),wheels,eye:new THREE.Vector3(0,1.68,0.18),fpPitch:-0.2};const eyeY=out.eye;
-  // Yamaha YZ450F 2022 (modelo de Res1n, CC BY 4.0): sustituye a la cross dibujada en cuanto carga.
-  // El modelo trae esqueleto: la dirección y las dos ruedas son huesos, así que se cuelgan de pivotes del juego.
-  let cargado=false;out.cargar=()=>{if(cargado)return;cargado=true;vehLoader().load(import.meta.env.BASE_URL+'modelos/yz450f.glb',gl=>{
-    const m=gl.scene,box=new THREE.Group();box.rotation.y=-Math.PI/2;box.position.y=0.02;box.add(m);
-    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
+  // Honda CRF1100L Africa Twin 2023 (modelo de VTX, CC BY-NC-SA 4.0), pintada de azul: sustituye a la moto dibujada en cuanto carga.
+  // Trae esqueleto: la dirección (forks_u) y las ruedas (wheel_lf / wheel_lr) son huesos, así que se cuelgan de pivotes del juego.
+  let cargado=false;out.cargar=()=>{if(cargado)return;cargado=true;vehLoader().load(import.meta.env.BASE_URL+'modelos/africa.glb',gl=>{
+    const m=gl.scene,box=new THREE.Group();box.rotation.y=Math.PI;box.position.y=0.56;box.add(m);
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;
+      const ms=Array.isArray(o.material)?o.material:[o.material];for(const mt of ms)if(mt&&mt.name==='vehicle_generic_smallspecmap_PRIMARY')mt.color.set('#0b46d8');}});   // el rojo de fábrica, en azul
     for(const c of[...tilt.children])if(c!==rider)c.visible=false;for(const c of[...steer.children])c.visible=false;
     tilt.add(box);root.updateMatrixWorld(true);
-    const B=n=>m.getObjectByName(n),stB=B('FRONT-STEER_02'),fwB=B('FRONT-WHEEL-DEF_09'),rwB=B('REAR-WHEEL-DEF_017');
-    const wp=new THREE.Vector3();
-    if(rwB){const g=new THREE.Group();rwB.getWorldPosition(wp);g.position.copy(tilt.worldToLocal(wp.clone()));tilt.add(g);g.updateMatrixWorld(true);g.attach(rwB);wheels[1].w=g;wheels[1].r=0.384;out.rearZ=g.position.z;}
-    if(stB){const head=new THREE.Group();stB.getWorldPosition(wp);head.position.copy(tilt.worldToLocal(wp.clone()));head.rotation.x=-0.4747;tilt.add(head);
+    const B=p=>{let r=null;m.traverse(o=>{if(!r&&o.name.startsWith(p))r=o;});return r;};
+    const stB=B('forks_u_'),fwB=B('wheel_lf_'),rwB=B('wheel_lr_'),gl_=B('hbgrip_l_'),gr_=B('hbgrip_r_');
+    const wp=new THREE.Vector3(),loc=o=>(o.getWorldPosition(wp),tilt.worldToLocal(wp.clone()).toArray());
+    const pl=gl_?loc(gl_):[0.38,1.2,0.45],pr=gr_?loc(gr_):[-0.38,1.2,0.45];
+    if(rwB){const g=new THREE.Group();rwB.getWorldPosition(wp);g.position.copy(tilt.worldToLocal(wp.clone()));tilt.add(g);g.updateMatrixWorld(true);g.attach(rwB);wheels[1].w=g;wheels[1].r=0.35;out.rearZ=g.position.z;}
+    if(stB){const head=new THREE.Group();stB.getWorldPosition(wp);head.position.copy(tilt.worldToLocal(wp.clone()));head.rotation.x=-0.47;tilt.add(head);
       const rot=new THREE.Group();head.add(rot);head.updateMatrixWorld(true);rot.attach(stB);out.steer2=rot;
-      if(fwB){const g=new THREE.Group();fwB.getWorldPosition(wp);g.position.copy(rot.worldToLocal(wp.clone()));rot.add(g);g.updateMatrixWorld(true);g.attach(fwB);wheels[0].w=g;wheels[0].r=0.4;}}
-    rider.position.set(0,0.1,-0.15);eyeY.set(0,1.78,0.03);
+      if(fwB){const g=new THREE.Group();fwB.getWorldPosition(wp);g.position.copy(rot.worldToLocal(wp.clone()));rot.add(g);g.updateMatrixWorld(true);g.attach(fwB);wheels[0].w=g;wheels[0].r=0.37;}}
+    rider.position.set(0,0.05,-0.2);eyeY.set(0,1.7,-0.05);
     ponerPiloto(out,()=>{const st=out.steer2,r0=st?st.rotation.y:0;if(st)st.rotation.y=0;tilt.updateMatrixWorld(true);
-      const a=p=>{const o=ancla(tilt,p);if(st){o.updateMatrixWorld(true);st.attach(o);}return o;};const manos=[a([0.42,1.405,0.25]),a([-0.42,1.405,0.25])];if(st)st.rotation.y=r0;
-      return {cadera:[0,1.03,-0.25],recline:-0.2,espalda:0.3,cabeza:-0.25,manos,puno:[-0.1,-0.77,0.62],codos:[0.6,0.1,0],pies:[ancla(tilt,[0.19,0.55,-0.12]),ancla(tilt,[-0.19,0.55,-0.12])],rodillas:[0.25,0.3,1],puntaPie:[0,0,1]};});
-  },undefined,e=>console.warn('No se pudo cargar la YZ450F, se queda la cross dibujada',e));};
+      const a=p=>{const o=ancla(tilt,p);if(st){o.updateMatrixWorld(true);st.attach(o);}return o;};const manos=[a(pl),a(pr)];if(st)st.rotation.y=r0;
+      return {cadera:[0,0.98,-0.3],recline:-0.1,espalda:0.2,cabeza:-0.15,manos,puno:[-0.1,-0.77,0.62],codos:[0.6,0.1,0],pies:[ancla(tilt,[0.2,0.42,-0.12]),ancla(tilt,[-0.2,0.42,-0.12])],rodillas:[0.25,0.3,1],puntaPie:[0,0,1]};});
+  },undefined,e=>console.warn('No se pudo cargar la Africa Twin, se queda la moto dibujada',e));};
   return out;}
 
 /* ---------- piloto: el mismo modelo en todos los vehículos ---------- */
@@ -695,7 +698,7 @@ pg.add(suvV.root,scooterV.root,crossV.root,f1V.root);
 const VEH={
  car:{name:'Audi RS6',V:suvV,bike:false,m:2350,a:1.22,b:1.36,hcg:0.72,mu:1.0,B:15,Iz:3350,rw:0.38,Tmax:650,redline:6500,upRpm:6000,downRpm:1300,engBrake:140,split:0.45,gears:[4.71,3.14,2.11,1.67,1.29,1.0,0.84,0.67,0.6],gearR:4.0,final:3.27,torqueCurve:[[0,0.55],[0.15,0.78],[0.3,1.0],[0.7,1.0],[0.92,0.86],[1,0.72]],P:240000,Fmax:10500,vmax:58,CdA:1.25,Crr:0.016,dmax:0.72,dk:420,co:1.25,cr:0.9,cam:6.2,camY:1.55,fov:74},
  scooter:{name:'Maxiscooter',V:scooterV,bike:true,whLift:8.2,whG:7,m:290,a:0.7,b:0.76,hcg:0.62,mu:1.1,leanK:28,leanD:9,P:34000,Fmax:2700,vmax:45,CdA:0.55,Crr:0.014,dmax:0.75,dk:260,co:0.6,cr:0.44,cam:4.3,camY:1.2,fov:80},
- cross:{name:'Moto de cross 125',V:crossV,bike:true,whLift:11,whG:7,m:170,a:0.66,b:0.7,hcg:0.68,mu:1.0,leanK:34,leanD:9.5,P:24000,Fmax:2300,vmax:33,CdA:0.6,Crr:0.02,dmax:0.8,dk:200,co:0.58,cr:0.42,cam:4.1,camY:1.25,fov:80},
+ cross:{name:'Honda Africa Twin',V:crossV,bike:true,whLift:8,whG:7,m:250,a:0.78,b:0.8,hcg:0.66,mu:1.0,leanK:34,leanD:9.5,P:75000,Fmax:5200,vmax:58,CdA:0.7,Crr:0.016,dmax:0.8,dk:200,co:0.58,cr:0.42,cam:4.1,camY:1.25,fov:80},
  // F1: 798 kg con piloto, propulsión trasera, ~1000 CV, carga aerodinámica que crece con la velocidad (ClA) y frenos de carbono (brk)
  f1:{name:'Fórmula 1',V:f1V,bike:false,m:798,a:1.87,b:1.53,hcg:0.28,mu:1.7,B:18,Iz:1150,rw:0.36,Tmax:760,redline:12500,upRpm:12000,downRpm:6000,engBrake:80,split:0,gears:[5.4,4.2,3.5,2.95,2.5,2.15,1.82,1.55],gearR:5,final:3.0,shift:0.05,
    torqueCurve:[[0,0.45],[0.3,0.7],[0.6,0.95],[0.8,1.0],[0.95,0.92],[1,0.85]],ClA:4.2,aeroBal:0.42,brk:3.2,susp:0.25,volK:3.8,P:750000,Fmax:20000,vmax:97,CdA:1.25,Crr:0.012,dmax:0.42,dk:600,co:1.9,cr:0.95,cam:6.4,camY:1.35,fov:82}};

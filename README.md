@@ -35,7 +35,7 @@ Proyecto personal, sin uso comercial (el modelo del Audi tiene licencia no comer
 - Mapa del GPS: teselas de openstreetmap.org (© colaboradores de OpenStreetMap), oscurecidas en el juego.
 - Altura del terreno: Open-Meteo. Rutas largas: OSRM (router.project-osrm.org).
 - Modelo «tmax turbo 530» de Ritowelchapio (Sketchfab), licencia CC BY 4.0, recoloreado en negro.
-- Modelo «2022 Yamaha YZ450F» de Res1n (Sketchfab), licencia CC BY 4.0.
+- Modelo «2023 Honda CRF1100L Africa Twin» de VTX (Sketchfab), licencia CC BY-NC-SA 4.0 (repintada en azul).
 - Modelo «2020 ABT Sportline Audi RS6-R» de Ddiaz Design (Sketchfab), licencia CC BY-NC-SA 4.0 (sin uso comercial), repintado en negro mate.
 - Modelo «Mercedes W13 Concept F1» de vecarz (Sketchfab), licencia CC BY 4.0.
 - Modelo «Race Car Driver - Low Poly» de tomkart (Sketchfab), licencia CC BY 4.0, recoloreado en negro y azul eléctrico y articulado por código para cada vehículo.
