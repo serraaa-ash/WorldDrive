@@ -185,6 +185,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#06080c;color:var(--in
 /* ===== MENÚ PRINCIPAL: garaje en 3D, scroll suave y animaciones (al estilo de WorldClaus) ===== */
 #chooser{position:fixed;inset:0;z-index:30;overflow-y:auto;overflow-x:hidden;padding:0;display:block;background:#04060b}
 #portada3d{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-2}
+#chooser.girando{cursor:grabbing}#chooser .hero,#chooser .vueloPin{cursor:grab}
 .velo{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,6,11,.25),rgba(4,6,11,.82));opacity:0}
 #chooserIn{position:relative}
 .hero{min-height:100vh;display:grid;align-items:center;padding:clamp(20px,6vw,90px);position:relative}
@@ -203,7 +204,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#06080c;color:var(--in
 @keyframes bajar{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
 .cargaM{position:absolute;right:clamp(20px,6vw,90px);bottom:30px;font:700 12px var(--f-body);color:var(--muted);letter-spacing:.06em}
 .vuelo{height:320vh;position:relative}.vueloPin{height:100vh;position:relative}
-.frase{position:absolute;left:clamp(20px,7vw,110px);top:50%;transform:translateY(-50%);margin:0;font:800 clamp(34px,5.4vw,78px)/1.02 var(--f-body);letter-spacing:-.03em;color:var(--ink);opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7);max-width:12ch}
+.frase{padding-bottom:.18em;position:absolute;left:clamp(20px,7vw,110px);top:50%;transform:translateY(-50%);margin:0;font:800 clamp(34px,5.4vw,78px)/1.02 var(--f-body);letter-spacing:-.03em;color:var(--ink);opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7);max-width:12ch}
 .frase em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .frase small{display:block;font:700 12px var(--f-num);letter-spacing:.3em;color:var(--acc-2);margin-bottom:14px}
 .frase[data-f="1"],.frase[data-f="3"]{left:auto;right:clamp(20px,7vw,110px);text-align:right}
@@ -235,6 +236,23 @@ a.go{display:inline-flex}
 @media (max-width:760px){.heroTxt{max-width:100%}.hero::before{background:linear-gradient(180deg,rgba(4,6,11,.2),rgba(4,6,11,.85) 70%)}.hero{align-items:end;padding-bottom:110px}
   .frase,.frase[data-f="1"],.frase[data-f="3"]{left:20px;right:20px;text-align:left;top:auto;bottom:12vh;transform:none}.veh.mode{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.bajar i{animation:none}}
+
+/* ajustes: esquema del mando y del teclado */
+#ajustes{z-index:25}
+.ajcard{width:min(900px,100%);max-height:calc(100vh - 36px);overflow:auto}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px}.phead h1{margin:0!important}
+.tabs{display:flex;gap:4px;margin:16px 0 14px;border-bottom:1px solid var(--line-2)}
+.tabs button{font:800 14px var(--f-body);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}.tabs button.sel{color:var(--ink);border-bottom-color:var(--acc)}
+.padSvg{width:100%;height:auto;display:block;margin:6px 0}
+.padSvg{background:#06080c;border:1px solid var(--line);border-radius:14px}
+.padSvg .cu{fill:none;stroke:#e8eef8;stroke-width:1.6;stroke-linejoin:round}.padSvg .bt{fill:#0f141f;stroke:#e8eef8;stroke-width:1.4}
+.padSvg .pc{fill:none;stroke:rgba(25,211,255,.6);stroke-width:1.3}.padSvg .pp{fill:var(--acc-2)}
+.padSvg .pt{font:700 14px var(--f-body);fill:var(--ink)}.padSvg .ps{font:500 12px var(--f-body);fill:var(--muted)}.padSvg .fb{font:800 15px var(--f-body)}
+.padSvg .chip rect{fill:#1a2233;stroke:#5d6f94}.padSvg .chip text{font:800 12px var(--f-num);fill:#e8eef8}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.seg button{font:700 13px var(--f-body);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.seg button.sel{background:var(--acc);border-color:var(--acc);color:#fff}.seg button:hover{border-color:var(--acc-2)}
+.padEstado{font-size:13.5px!important}
 </style>
 </head>
 <body>
@@ -265,6 +283,7 @@ a.go{display:inline-flex}
     <button class="btn" id="bSound" type="button">Sonido<kbd>M</kbd></button>
     <button class="btn" id="bReset" type="button">A la calzada<kbd>R</kbd></button>
     <button class="btn" id="bQual" type="button">Calidad media<kbd>G</kbd></button>
+    <button class="btn" id="bAjustes" type="button">Ajustes<kbd>Esc</kbd></button>
     <span class="btn" id="fps" style="pointer-events:none;font-variant-numeric:tabular-nums">-- FPS</span>
   </div>
 </div>
@@ -392,6 +411,18 @@ a.go{display:inline-flex}
   </div>
 </div>
 
+<div class="screen" id="ajustes" hidden>
+  <div class="card ajcard">
+    <div class="phead"><h1>Ajustes</h1><button class="btn grande" id="ajCerrar" type="button">Volver al juego<kbd>Esc</kbd></button></div>
+    <div class="tabs" role="tablist"><button type="button" class="sel" data-tab="tabMando">Mando</button><button type="button" data-tab="tabTeclado">Teclado</button></div>
+    <div class="panel" id="tabMando">
+      <p class="padEstado">Conecta un mando de Xbox, PlayStation o cualquiera compatible (USB o Bluetooth) y pulsa un botón. Mando: <b id="padNombre">ninguno detectado</b></p>
+      <div class="seg padTipos" role="group" aria-label="Tipo de mando"><button type="button" data-pad="ps4">PS4</button><button type="button" data-pad="ps5">PS5</button><button type="button" data-pad="xbox">Xbox</button></div>
+      <div id="padDibujo"></div>
+    </div>
+    <div class="panel" id="tabTeclado" hidden><div class="keys" id="ajKeys"></div></div>
+  </div>
+</div>
 <div class="screen" id="result" hidden>
   <div class="card">
     <h1 id="resTitle">APTO</h1>

@@ -34,16 +34,18 @@ export function iniciarPortada() {
   /* ---------- escena: garaje oscuro con luces azules ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.25 : 1.75));
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.45;
   renderer.shadowMap.enabled = !movil; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#04060b'); scene.fog = new THREE.Fog('#04060b', 12, 42);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
-  scene.add(new THREE.HemisphereLight('#7f9cd8', '#05070c', 0.55));
-  const foco = new THREE.SpotLight('#ffffff', 180, 30, 0.55, 0.7, 1.4); foco.position.set(2.5, 9, 5); foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024); scene.add(foco, foco.target);
+  scene.add(new THREE.HemisphereLight('#9fb6e6', '#0b0f18', 1.3));
+  const frente = new THREE.DirectionalLight('#ffffff', 2.2); frente.position.set(0, 4, 8); scene.add(frente);
+  const lateral = new THREE.DirectionalLight('#cfe2ff', 1.4); lateral.position.set(-7, 3, -2); scene.add(lateral);
+  const foco = new THREE.SpotLight('#ffffff', 320, 30, 0.6, 0.7, 1.4); foco.position.set(2.5, 9, 5); foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024); scene.add(foco, foco.target);
   const luzA = new THREE.PointLight('#2f7bff', 90, 18, 1.5); luzA.position.set(-5, 2.2, -2); scene.add(luzA);
   const luzB = new THREE.PointLight('#19d3ff', 70, 16, 1.5); luzB.position.set(5, 1.6, -3); scene.add(luzB);
   // suelo brillante con rejilla azul
-  const suelo = new THREE.Mesh(new THREE.CircleGeometry(140, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#0a0d14', roughness: 0.42, metalness: 0.45 }));
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(140, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#05070b', roughness: 0.55, metalness: 0.35 }));
   suelo.receiveShadow = true; scene.add(suelo);
   const rejilla = new THREE.GridHelper(120, 120, '#1d4fb8', '#12244a'); rejilla.position.y = 0.002; rejilla.material.transparent = true; rejilla.material.opacity = 0.35; scene.add(rejilla);
   // plataforma giratoria con anillo de luz
@@ -68,6 +70,9 @@ export function iniciarPortada() {
       const piloto = new THREE.MeshBasicMaterial({ color: '#8a120c', toneMapped: false });
       m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.isSkinnedMesh) o.frustumCulled = false; if (k === 'car') pintarRS6(o, piloto);
         if (pintar[k]) for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) if (mt) pintar[k](mt); } });
+      if (k === 'r1') m.traverse(o => { if (!o.isMesh || o.material.name !== 'Main_Decals') return; const g = o.geometry, P = g.attributes.position, I = g.index ? g.index.array : Array.from({ length: P.count }, (_, i) => i), K = [], v = new THREE.Vector3();
+        for (let t = 0; t < I.length; t += 3) { v.set(0, 0, 0); for (let j = 0; j < 3; j++) v.add(new THREE.Vector3().fromBufferAttribute(P, I[t + j]).applyMatrix4(o.matrixWorld)); if (v.y / 3 > 0.12) K.push(I[t], I[t + 1], I[t + 2]); }
+        const g2 = g.clone(); g2.setIndex(K); o.geometry = g2; });   // pieza suelta tirada en el suelo
       const bb = new THREE.Box3().setFromObject(m, true), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
       const g = new THREE.Group(), s = V.largo / Math.max(sz.x, sz.z);
       m.position.set(-c.x, -bb.min.y, -c.z); g.add(m); g.scale.setScalar(s);
@@ -85,38 +90,45 @@ export function iniciarPortada() {
     }).catch(e => { console.warn('No se pudo cargar el vehículo de la portada', e); $('cargaM').textContent = ''; });
   }
   let k0 = 'car'; try { k0 = localStorage.getItem(CLAVE) || 'car'; } catch (_) {}
-  function elegir(k) {
+  function elegir(k, soloMarcar) {
     try { localStorage.setItem(CLAVE, k); } catch (_) {}
     document.querySelectorAll('[data-pveh]').forEach(b => b.classList.toggle('sel', b.dataset.pveh === k));
     const b = document.querySelector(`[data-pveh="${k}"]`); if (b) $('vehElegido').textContent = b.querySelector('b').textContent;
-    mostrar(k);
+    if (!soloMarcar) mostrar(k);
   }
   document.querySelectorAll('[data-pveh]').forEach(b => b.addEventListener('click', () => elegir(b.dataset.pveh)));
-  elegir(k0);
+  elegir(k0, true);
+  { const ks = Object.keys(VEHICULOS); let ult = ''; try { ult = sessionStorage.getItem('wd-portada') || localStorage.getItem('wd-portada') || ''; } catch (_) {}
+    const opc = ks.filter(k => k !== ult); const k = opc[Math.floor(Math.random() * opc.length)];
+    try { localStorage.setItem('wd-portada', k); } catch (_) {} mostrar(k); }
 
   /* ---------- cámara y animación ---------- */
   const prog = { hero: 0, vuelo: 0, resto: 0 };
   const _cam = new THREE.Vector3(), _look = new THREE.Vector3();
-  let t = 0, ratonX = 0, ratonY = 0, dist = 9;
-  addEventListener('pointermove', e => { ratonX = e.clientX / innerWidth - 0.5; ratonY = e.clientY / innerHeight - 0.5; });
+  let t = 0, ratonX = 0, ratonY = 0, rx = 0, ry = 0, dist = 9, giroV = 0, arrastre = null;
+  const interactivo = el => el.closest && el.closest('button,a,input,label,ul,.card');
+  raiz.addEventListener('pointerdown', e => { if (e.button !== 0 || interactivo(e.target)) return; arrastre = { x: e.clientX, t: performance.now() }; raiz.classList.add('girando'); });
+  addEventListener('pointermove', e => { ratonX = e.clientX / innerWidth - 0.5; ratonY = e.clientY / innerHeight - 0.5;
+    if (arrastre) { const dx = e.clientX - arrastre.x; arrastre.x = e.clientX; plataforma.rotation.y += dx * 0.008; giroV = dx * 0.008 / Math.max(0.008, (performance.now() - arrastre.t) / 1000); arrastre.t = performance.now(); } });
+  addEventListener('pointerup', () => { arrastre = null; raiz.classList.remove('girando'); });
   function tam() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   addEventListener('resize', tam); tam();
 
   function cuadro(_, dtms) {
     const dt = Math.min(0.05, (dtms || 16) / 1000); t += dt;
-    plataforma.rotation.y += dt * (reducido ? 0.05 : 0.22);
+    if (!arrastre) { plataforma.rotation.y += dt * (reducido ? 0.05 : 0.22) + giroV * dt; giroV *= Math.exp(-dt * 2.5); }
+    rx = lerp(rx, ratonX, Math.min(1, dt * 3)); ry = lerp(ry, ratonY, Math.min(1, dt * 3));
     const h = prog.hero, v = prog.vuelo, r = prog.resto;
     // la distancia se adapta al tamaño del vehículo; en pantallas estrechas se aleja algo más
     const estrecho = camera.aspect < 1 ? 1.5 : 1;
     dist = lerp(dist, (largo * 1.25 + 3.2) * estrecho * lerp(1.12, 1, Math.min(1, h * 2)), Math.min(1, dt * 3));
-    const ang = lerp(0.55, -0.35, h) + v * Math.PI * 1.2 + r * 0.4;
+    const ang = lerp(0.55, -0.35, h) + v * Math.PI * 1.2 + r * 0.4 - rx * 0.9;
     const rad = dist * lerp(1, 0.78, v) * lerp(1, 1.15, r);
-    const alt = lerp(1.1, 1.9, h) + Math.sin(v * Math.PI) * 1.6 + r * 0.8;
+    const alt = Math.max(0.35, lerp(1.1, 1.9, h) + Math.sin(v * Math.PI) * 1.6 + r * 0.8 + ry * 1.6);
     _cam.set(Math.sin(ang) * rad, alt, Math.cos(ang) * rad);
     // en la portada el vehículo va a la derecha del texto
     const lado = camera.aspect > 1 ? lerp(-(largo * 0.3 + 0.9), 0, Math.min(1, h * 1.6 + v)) : 0;
     _look.set(Math.cos(ang) * lado, 0.55 + largo * 0.05, -Math.sin(ang) * lado);
-    _cam.x += ratonX * 0.5; _cam.y -= ratonY * 0.25;
     camera.position.lerp(_cam, reducido ? 1 : Math.min(1, dt * 4)); camera.lookAt(_look);
     anillo.material.color.setHSL(0.55 + Math.sin(t * 0.8) * 0.03, 1, 0.55);
     $('velo').style.opacity = Math.min(1, r * 1.4).toFixed(3);
@@ -137,7 +149,7 @@ export function iniciarPortada() {
     gsap.to('.heroTxt', { yPercent: -35, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: '30% top', end: 'bottom top', scrub: 1 } });
     const tl = gsap.timeline({ scrollTrigger: { trigger: '#vuelo', start: 'top top', end: 'bottom bottom', scrub: 1, pin: '#vueloPin', onUpdate: s => { prog.vuelo = s.progress; } } });
     document.querySelectorAll('.frase').forEach((f, i) => {
-      tl.fromTo(f, { opacity: 0, y: 70, clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 1, ease: 'power3.out' }, i * 2)
+      tl.fromTo(f, { opacity: 0, y: 70, clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, y: 0, clipPath: 'inset(-10% -5% -30% -5%)', duration: 1, ease: 'power3.out' }, i * 2)
         .to(f, { opacity: 0, y: -60, duration: 0.8, ease: 'power2.in' }, i * 2 + 1.4);
     });
     gsap.to(prog, { resto: 1, ease: 'none', scrollTrigger: { trigger: '#garaje', start: 'top bottom', end: 'top 20%', scrub: 1 } });
