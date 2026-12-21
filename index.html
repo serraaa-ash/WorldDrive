@@ -181,6 +181,60 @@ html,body{height:100%;margin:0;overflow:hidden;background:#06080c;color:var(--in
   #dest{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(148px + env(safe-area-inset-bottom,0px))}#wheelie{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(204px + env(safe-area-inset-bottom,0px))}#kmh{font-size:44px}#spd{min-width:96px}#limit{width:52px;height:52px;font-size:23px;box-shadow:inset 0 0 0 6px #e3202f}}
 @media (max-width:560px){#carnet{min-width:0;padding:8px 10px}#pts i{width:12px}#euros{font-size:18px}.btn{padding:5px 7px;font-size:11px}.btn kbd{display:none}.veh{grid-template-columns:1fr}.card{padding:22px 18px 18px}}
 @media (prefers-reduced-motion:reduce){#limit.over{animation:none;outline:3px solid var(--rojo)}.toast,.card,#examiner.pop{animation:none}#spd::after{transition:none}}
+
+/* ===== MENÚ PRINCIPAL: garaje en 3D, scroll suave y animaciones (al estilo de WorldClaus) ===== */
+#chooser{position:fixed;inset:0;z-index:30;overflow-y:auto;overflow-x:hidden;padding:0;display:block;background:#04060b}
+#portada3d{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-2}
+.velo{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,6,11,.25),rgba(4,6,11,.82));opacity:0}
+#chooserIn{position:relative}
+.hero{min-height:100vh;display:grid;align-items:center;padding:clamp(20px,6vw,90px);position:relative}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(4,6,11,.82) 0%,rgba(4,6,11,.4) 42%,transparent 68%)}
+.heroTxt{max-width:min(640px,56vw)}
+.heroTit{font:800 clamp(52px,9vw,140px)/.9 var(--f-logo);margin:6px 0 20px;color:var(--ink);letter-spacing:-.04em;text-transform:uppercase}
+.heroTit span{background:linear-gradient(90deg,var(--acc),var(--acc-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroTit .ch{display:inline-block;will-change:transform}
+.heroTit span .ch{background:linear-gradient(90deg,var(--acc),var(--acc-2));background-size:500% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroTit span .ch:nth-child(2){background-position:25% 0}.heroTit span .ch:nth-child(3){background-position:50% 0}.heroTit span .ch:nth-child(4){background-position:75% 0}.heroTit span .ch:nth-child(5){background-position:100% 0}
+.heroSub{font-size:clamp(16px,1.6vw,20px);line-height:1.55;color:#c3cddd;max-width:46ch;margin:0 0 28px}
+.heroBtns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.heroBtns a{text-decoration:none;display:inline-flex;align-items:center}
+.btn.grande{font-size:14px;padding:13px 18px;border-radius:12px;background:rgba(11,14,20,.75)}
+.bajar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;font:800 10px var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:#c3cddd}
+.bajar i{width:2px;height:46px;background:linear-gradient(var(--acc-2),transparent);transform-origin:top;animation:bajar 1.8s ease-in-out infinite}
+@keyframes bajar{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+.cargaM{position:absolute;right:clamp(20px,6vw,90px);bottom:30px;font:700 12px var(--f-body);color:var(--muted);letter-spacing:.06em}
+.vuelo{height:320vh;position:relative}.vueloPin{height:100vh;position:relative}
+.frase{position:absolute;left:clamp(20px,7vw,110px);top:50%;transform:translateY(-50%);margin:0;font:800 clamp(34px,5.4vw,78px)/1.02 var(--f-body);letter-spacing:-.03em;color:var(--ink);opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7);max-width:12ch}
+.frase em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.frase small{display:block;font:700 12px var(--f-num);letter-spacing:.3em;color:var(--acc-2);margin-bottom:14px}
+.frase[data-f="1"],.frase[data-f="3"]{left:auto;right:clamp(20px,7vw,110px);text-align:right}
+.bloque{min-height:100vh;padding:clamp(60px,9vw,140px) clamp(20px,6vw,90px);display:grid;align-content:center;justify-items:center;text-align:center;position:relative}
+.titSec{font:800 clamp(34px,5vw,72px)/1 var(--f-logo);letter-spacing:-.03em;color:var(--ink);margin:4px 0 36px;text-transform:uppercase}
+.garajeG{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(12px,1.6vw,22px);width:min(1180px,100%)}
+.gcard{position:relative;text-align:left;display:grid;gap:8px;align-content:start;min-height:200px;padding:22px 22px 48px;border-radius:20px;cursor:pointer;color:var(--ink);font:inherit;
+  background:linear-gradient(160deg,rgba(20,28,44,.92),rgba(8,10,16,.95));border:1px solid var(--line-2);box-shadow:0 24px 50px rgba(0,0,0,.45);transition:border-color .2s,box-shadow .3s;will-change:transform}
+.gcard:hover{border-color:var(--acc-2);box-shadow:0 34px 70px rgba(0,0,0,.55),0 0 0 1px var(--acc-2)}
+.gcard:focus-visible{outline:3px solid var(--acc-2);outline-offset:3px}
+.gcard.sel{border-color:var(--acc);box-shadow:0 30px 70px rgba(47,123,255,.35),inset 0 0 0 2px var(--acc)}
+.gcard.sel::after{content:"Elegido";position:absolute;top:16px;right:16px;font:800 10px var(--f-body);letter-spacing:.18em;text-transform:uppercase;background:var(--acc);color:#fff;padding:5px 9px;border-radius:999px}
+.gcard .num{font:700 11px var(--f-num);letter-spacing:.22em;text-transform:uppercase;color:var(--acc-2)}
+.gcard b{font:800 clamp(20px,1.8vw,26px)/1.05 var(--f-logo);letter-spacing:-.02em;text-transform:uppercase}
+.gcard p{margin:0;color:#aeb8c8;font-size:14px;line-height:1.5}
+.gcard .dato{position:absolute;left:22px;bottom:16px;font:700 15px var(--f-num);color:var(--acc-2)}
+#ciudad .card{text-align:left;animation:none;width:min(760px,100%)}
+#ciudad .src{max-width:760px;margin-top:22px}
+.cardTit{font-size:clamp(28px,3.4vw,44px);margin:0 0 14px;text-align:left}
+/* pantalla previa a arrancar */
+.introcard{width:min(780px,100%)}
+.introcard .sub{font:800 11px var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+.vehs{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.veh.mode{grid-template-columns:repeat(3,1fr)}
+.mandos{margin:16px 0 18px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel-2)}
+.mandos summary{cursor:pointer;font:800 13px var(--f-body);color:var(--ink)}
+.mandos .keys{margin:12px 0 4px}
+a.go{display:inline-flex}
+@media (max-width:760px){.heroTxt{max-width:100%}.hero::before{background:linear-gradient(180deg,rgba(4,6,11,.2),rgba(4,6,11,.85) 70%)}.hero{align-items:end;padding-bottom:110px}
+  .frase,.frase[data-f="1"],.frase[data-f="3"]{left:20px;right:20px;text-align:left;top:auto;bottom:12vh;transform:none}.veh.mode{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.bajar i{animation:none}}
 </style>
 </head>
 <body>
@@ -244,37 +298,77 @@ html,body{height:100%;margin:0;overflow:hidden;background:#06080c;color:var(--in
 </div>
 
 <div class="screen" id="chooser">
-  <div class="card chooser">
-    <div class="tag">Simulador de conducción</div>
-    <h1 class="logo">World<span>Drive</span></h1>
-    <p>Escribe una calle de cualquier sitio del mundo y elige desde dónde empiezas. Las de España salen primero.</p>
-    <div class="buscar">
-      <label for="calleQ">Calle</label>
-      <div class="srow"><input id="calleQ" type="search" autocomplete="off" placeholder="Ej.: Calle Larga, Avenida de Andalucía…"><button class="btn" id="calleGo" type="button">Buscar</button><button class="btn" id="calleRec" type="button">Recientes</button></div>
-      <p id="calleTxt" class="loadtxt"></p>
-      <ul id="calleRes" class="calles"></ul>
-    </div>
-    <div class="src">Mapa, calles y GPS © colaboradores de OpenStreetMap (ODbL) · Altura del terreno: Open-Meteo.</div>
+  <canvas id="portada3d" aria-hidden="true"></canvas><div class="velo" id="velo"></div>
+  <div id="chooserIn">
+    <section class="hero" id="hero">
+      <div class="heroTxt">
+        <div class="tag">Simulador de conducción</div>
+        <h1 class="heroTit" id="heroTit">World<span>Drive</span></h1>
+        <p class="heroSub" id="heroSub">Conduce por cualquier calle del mundo, con los edificios escaneados por Google, tráfico, semáforos y carnet por puntos.</p>
+        <div class="heroBtns"><a class="go" href="#ciudad" data-ir="#ciudad">Empezar a conducir</a><a class="btn grande" href="#garaje" data-ir="#garaje">Elegir vehículo · <span id="vehElegido">Audi RS6</span></a></div>
+      </div>
+      <div class="bajar" aria-hidden="true">Baja<i></i></div>
+      <div class="cargaM" id="cargaM"></div>
+    </section>
+    <section class="vuelo" id="vuelo"><div class="vueloPin" id="vueloPin">
+      <p class="frase" data-f="0"><small>01</small>Cualquier <em>calle</em> del mundo</p>
+      <p class="frase" data-f="1"><small>02</small>Fachadas <em>escaneadas</em> por Google</p>
+      <p class="frase" data-f="2"><small>03</small>Siete vehículos, cada uno con su <em>física</em></p>
+      <p class="frase" data-f="3"><small>04</small>Carnet por puntos y <em>examen</em> de la DGT</p>
+    </div></section>
+    <section class="bloque" id="garaje">
+      <div class="tag">Garaje</div>
+      <h2 class="titSec">Elige qué conduces</h2>
+      <div class="garajeG" role="group" aria-label="Vehículo">
+        <button type="button" class="gcard" data-pveh="car"><span class="num">01 · Coche</span><b>Audi RS6</b><p>RS6-R ABT negro mate, V8 biturbo e interior completo.</p><span class="dato">~310 km/h</span></button>
+        <button type="button" class="gcard" data-pveh="f1"><span class="num">02 · Monoplaza</span><b>Fórmula 1</b><p>Carga aerodinámica que crece con la velocidad y frenos de carbono.</p><span class="dato">~350 km/h</span></button>
+        <button type="button" class="gcard" data-pveh="scooter"><span class="num">03 · Maxiscooter</span><b>Yamaha TMAX</b><p>Variador automático: acelera y listo.</p><span class="dato">~160 km/h</span></button>
+        <button type="button" class="gcard" data-pveh="cross"><span class="num">04 · Trail</span><b>Honda Africa Twin</b><p>Bicilíndrica de 1100 cc, pintada en azul.</p><span class="dato">~210 km/h</span></button>
+        <button type="button" class="gcard" data-pveh="r1"><span class="num">05 · Superbike</span><b>Yamaha R1</b><p>Cuatro cilindros de 200 CV y postura de carreras.</p><span class="dato">~300 km/h</span></button>
+        <button type="button" class="gcard" data-pveh="yz"><span class="num">06 · Motocross</span><b>Yamaha YZ450F</b><p>La 2026, ligera y nerviosa. Ideal para caballitos.</p><span class="dato">~150 km/h</span></button>
+        <button type="button" class="gcard" data-pveh="cr"><span class="num">07 · Motocross 2T</span><b>Honda CR</b><p>Dos tiempos con los detalles en azul.</p><span class="dato">~145 km/h</span></button>
+      </div>
+    </section>
+    <section class="bloque" id="ciudad">
+      <div class="card chooser">
+        <div class="tag">¿Dónde empiezas?</div>
+        <h2 class="titSec cardTit">Busca una calle</h2>
+        <p>Escribe una calle de cualquier sitio del mundo y elige desde dónde empiezas. Las de España salen primero.</p>
+        <div class="buscar">
+          <label for="calleQ">Calle</label>
+          <div class="srow"><input id="calleQ" type="search" autocomplete="off" placeholder="Ej.: Calle Larga, Avenida de Andalucía…"><button class="btn" id="calleGo" type="button">Buscar</button><button class="btn" id="calleRec" type="button">Recientes</button></div>
+          <p id="calleTxt" class="loadtxt"></p>
+          <ul id="calleRes" class="calles"></ul>
+        </div>
+      </div>
+      <div class="src">Mapa, calles y GPS © colaboradores de OpenStreetMap (ODbL) · Altura del terreno: Open-Meteo · Imágenes 3D © Google.</div>
+    </section>
   </div>
 </div>
 <div class="screen" id="intro" hidden>
-  <div class="card">
+  <div class="card introcard">
+    <div class="tag">Listo para salir</div>
     <h1 class="logo">World<span>Drive</span></h1>
     <p class="lugar" id="mapName"></p>
     <p id="intro1"></p>
     <p id="intro2"></p>
-    <div class="veh" role="group" aria-label="Vehículo">
+    <h3 class="sub">Vehículo</h3>
+    <div class="veh vehs" role="group" aria-label="Vehículo">
       <button type="button" data-veh="car"><b>Audi RS6</b><span>RS6-R ABT negro mate, interior completo</span></button>
       <button type="button" data-veh="scooter"><b>Yamaha TMAX</b><span>Maxiscooter 530, 160 km/h</span></button>
       <button type="button" data-veh="cross"><b>Honda Africa Twin</b><span>Trail 1100, en azul</span></button>
+      <button type="button" data-veh="r1"><b>Yamaha R1</b><span>Superbike 1000, azul Yamaha</span></button>
+      <button type="button" data-veh="yz"><b>Yamaha YZ450F</b><span>Motocross 2026</span></button>
+      <button type="button" data-veh="cr"><b>Honda CR</b><span>Motocross 2T, detalles en azul</span></button>
       <button type="button" data-veh="f1"><b>Fórmula 1</b><span>Hasta unos 350 km/h, mucha carga aerodinámica</span></button>
     </div>
+    <h3 class="sub">Modo</h3>
     <div class="veh mode" role="group" aria-label="Modo de juego">
       <button type="button" data-mode="normal"><b>Normal</b><span>Con normas y multas</span></button>
       <button type="button" data-mode="libre"><b>Libre</b><span>Sin normas de tráfico</span></button>
       <button type="button" data-mode="examen"><b>Examen práctico</b><span>Con examinador y ruta</span></button>
     </div>
-    <div class="keys">
+    <details class="mandos"><summary>Ver todos los controles</summary><div class="keys">
       <kbd>W / ↑</kbd><span>Acelerar</span>
       <kbd>S / ↓</kbd><span>Frenar y marcha atrás</span>
       <kbd>A D / ← →</kbd><span>Girar</span>
@@ -290,7 +384,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#06080c;color:var(--in
       <kbd>M · R · G</kbd><span>Sonido · volver a la calzada · calidad gráfica</span>
       <kbd>Ratón</kbd><span>Arrastra para mirar alrededor · rueda para acercar o alejar · doble clic para centrar</span>
       <kbd>Q · E · B</kbd><span>Mirar a la izquierda, a la derecha y hacia atrás</span>
-    </div>
+    </div></details>
     <div id="keyRow" class="keyrow"><label for="apikey">Token de Cesium ion (gratis) o clave de la API de Google</label><div><input id="apikey" type="password" autocomplete="off" placeholder="eyJ… (Cesium ion) o AIza… (Google)"><button class="btn" id="loadKey" type="button">Cargar ciudad</button></div></div>
     <p id="loadTxt" class="loadtxt">Pega tu token para cargar la ciudad real.</p>
     <button class="go" id="start" type="button" disabled>Arrancar</button>

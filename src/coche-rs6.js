@@ -6,7 +6,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
 const ESCALA = 100, DZ = -0.073, RADIO = 0.366;
 
-function pintar(o, tailM) {
+export function pintar(o, tailM) {
   const m = o.material, n = m.name || '';
   if (n === 'red_glass') { o.material = tailM; return; }
   if (n.startsWith('BKit2_Paint') || n.startsWith('BKit2_Coloured')) {        // carrocería: negro mate satinado

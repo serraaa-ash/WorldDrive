@@ -1,12 +1,17 @@
 // WorldDrive: pantalla de inicio. Se busca una calle de cualquier país (o una reciente) y se descarga esa zona en directo.
 import { buscarCalle, prepararCalle, RADIO } from './osm-vivo.js';
+import { iniciarPortada } from './portada.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function abrirJuego(cfg) {
   document.title = 'WorldDrive · ' + cfg.name; $('plaqueKind').textContent = cfg.region; $('mapName').textContent = cfg.region;
   $('intro1').innerHTML = cfg.p1; $('intro2').innerHTML = cfg.p2;
+  if (portada) { try { portada.parar(); } catch (e) { console.warn(e); } portada = null; }
   $('chooser').hidden = true; $('intro').hidden = false;
 }
+/* ---------- portada animada (garaje en 3D) ---------- */
+let portada = null;
+try { portada = iniciarPortada(); } catch (e) { console.warn('Portada sin 3D', e); }
 /* ---------- calles recientes (las que has elegido antes, la última primero) ---------- */
 const REC = 'spain-recientes', MAXREC = 15;
 function leerRecientes() { try { const a = JSON.parse(localStorage.getItem(REC) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
@@ -49,7 +54,7 @@ async function elegir(sel) {
     const cfg = {
       key: 'spain', live: true, name: sel.lugar, title: 'WorldDrive', region, H0, startStreet: sel.calle, pad: 0,
       p1: `Conduce por <b>${esc(sel.lugar)}</b> desde <b>${esc(sel.calle)}</b>. Las calles, los semáforos y los edificios de ${(RADIO / 1000).toLocaleString('es')} km a la redonda se acaban de descargar de OpenStreetMap, y las fachadas son las escaneadas por Google.`,
-      p2: 'Sales con <b>8 puntos, como conductor novel</b>, en el Audi RS6, la Yamaha TMAX o la Honda Africa Twin. Fuera de la zona descargada puedes seguir conduciendo y el GPS te sigue enseñando dónde estás, pero ahí ya no hay tráfico, semáforos ni multas, y los edificios no paran el coche.'
+      p2: 'Sales con <b>8 puntos, como conductor novel</b>, en el vehículo que has elegido en el garaje (con la tecla V cambias cuando quieras). Fuera de la zona descargada puedes seguir conduciendo y el GPS te sigue enseñando dónde estás, pero ahí ya no hay tráfico, semáforos ni multas, y los edificios no paran el coche.'
     };
     // las marcas del mapa grande son de la zona anterior: si cambias de sitio, se borran
     try { const o = sel.lat.toFixed(4) + ',' + sel.lon.toFixed(4); if (localStorage.getItem('spain-origen') !== o) { localStorage.removeItem('spain-marcas'); localStorage.setItem('spain-origen', o); } } catch (_) {}
@@ -66,4 +71,4 @@ $('calleRec').onclick = recientes;
 $('calleQ').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
 
 $('bMapa').onclick = () => { location.href = location.pathname; };
-setTimeout(() => $('calleQ').focus(), 50);
+
