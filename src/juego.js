@@ -345,7 +345,7 @@ function carGroup(kind,paint,opts){const g=carGeos(kind,opts);const grp=new THRE
   const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.set(g.wid+0.9,1,g.len+0.9);sh.position.y=0.04;grp.add(sh);scene.add(grp);return{grp,body,len:g.len,wid:g.wid};}
 
 /* =========================================================
-   VEHÍCULOS DEL JUGADOR: todoterreno, maxiscooter, Honda Africa Twin y F1
+   VEHÍCULOS DEL JUGADOR: todoterreno, Yamaha TMAX, Honda Africa Twin y F1
    (diseños propios, con formas redondeadas)
    ========================================================= */
 const player={x:0,z:0,h:0,vx:0,vz:0,steer:0,braking:false,pitch:0,roll:0,lastFs:0,acc:0,gy:0,slope:0,r:0,lean:0,pv:0,rv:0,ax:0,ay:0};
@@ -559,7 +559,7 @@ function makeRider(o,suit){const gb=new GB(),hel=new GB(),vis=new GB();const J=C
   const vm=new THREE.Mesh(vis.geo(),vstd({roughness:0.05,metalness:0.6,envMapIntensity:1.6}));g.add(hm,vm);g.userData.head=[hm,vm];return g;}
 function bikeTube(gb,pts,rad,col){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));gb.add(new THREE.TubeGeometry(c,24,rad,10,false),new THREE.Matrix4(),col);}
 
-/* ---------- maxiscooter deportivo: gris titanio, llantas bronce ---------- */
+/* ---------- Yamaha TMAX: gris titanio, llantas bronce ---------- */
 function buildScooter(){const root=new THREE.Group(),tilt=new THREE.Group();root.add(tilt);const W=C('#ffffff');
   const pt=new GB(),dk=new GB(),mt=new GB(),li=new GB(),tl=new GB();const DK=C('#1b1c1f'),SEAT=C('#26272a'),BR=C('#b07a3c'),GR=C('#3d4248');
   pt.add(sideExtrude([[-1.1,0.5],[-0.3,0.42],[0.35,0.42],[0.62,0.36],[0.98,0.78],[0.92,1.06],[0.62,1.12],[0.42,0.92],[0.3,0.55],[-0.2,0.58],[-0.62,0.84],[-1.12,0.94]],0.5,[0.08,0.1,0.1,0.12,0.14,0.12,0.08,0.12,0.06,0.12,0.12,0.1],0.07),new THREE.Matrix4(),W);
@@ -697,7 +697,7 @@ pg.add(suvV.root,scooterV.root,crossV.root,f1V.root);
 /* parámetros físicos: masa, ejes, rigidez de deriva, adherencia, potencia, aerodinámica */
 const VEH={
  car:{name:'Audi RS6',V:suvV,bike:false,m:2350,a:1.22,b:1.36,hcg:0.72,mu:1.0,B:15,Iz:3350,rw:0.38,Tmax:650,redline:6500,upRpm:6000,downRpm:1300,engBrake:140,split:0.45,gears:[4.71,3.14,2.11,1.67,1.29,1.0,0.84,0.67,0.6],gearR:4.0,final:3.27,torqueCurve:[[0,0.55],[0.15,0.78],[0.3,1.0],[0.7,1.0],[0.92,0.86],[1,0.72]],P:240000,Fmax:10500,vmax:58,CdA:1.25,Crr:0.016,dmax:0.72,dk:420,co:1.25,cr:0.9,cam:6.2,camY:1.55,fov:74},
- scooter:{name:'Maxiscooter',V:scooterV,bike:true,whLift:8.2,whG:7,m:290,a:0.7,b:0.76,hcg:0.62,mu:1.1,leanK:28,leanD:9,P:34000,Fmax:2700,vmax:45,CdA:0.55,Crr:0.014,dmax:0.75,dk:260,co:0.6,cr:0.44,cam:4.3,camY:1.2,fov:80},
+ scooter:{name:'Yamaha TMAX',V:scooterV,bike:true,whLift:8.2,whG:7,m:290,a:0.7,b:0.76,hcg:0.62,mu:1.1,leanK:28,leanD:9,P:34000,Fmax:2700,vmax:45,CdA:0.55,Crr:0.014,dmax:0.75,dk:260,co:0.6,cr:0.44,cam:4.3,camY:1.2,fov:80},
  cross:{name:'Honda Africa Twin',V:crossV,bike:true,whLift:8,whG:7,m:250,a:0.78,b:0.8,hcg:0.66,mu:1.0,leanK:34,leanD:9.5,P:75000,Fmax:5200,vmax:58,CdA:0.7,Crr:0.016,dmax:0.8,dk:200,co:0.58,cr:0.42,cam:4.1,camY:1.25,fov:80},
  // F1: 798 kg con piloto, propulsión trasera, ~1000 CV, carga aerodinámica que crece con la velocidad (ClA) y frenos de carbono (brk)
  f1:{name:'Fórmula 1',V:f1V,bike:false,m:798,a:1.87,b:1.53,hcg:0.28,mu:1.7,B:18,Iz:1150,rw:0.36,Tmax:760,redline:12500,upRpm:12000,downRpm:6000,engBrake:80,split:0,gears:[5.4,4.2,3.5,2.95,2.5,2.15,1.82,1.55],gearR:5,final:3.0,shift:0.05,
@@ -810,7 +810,7 @@ let audio=null,slip=0;
 /* =========================================================
    SONIDO: motores sintetizados por tipo de motor (V8 biturbo, bicilíndrico 270°, 2 tiempos)
    + neumáticos, viento, claxon e intermitente. Si pones grabaciones propias en
-   public/sonidos/ (rs6.mp3, f1.mp3, deportiva.mp3, cross.mp3, maxiscooter.mp3) se usan en su lugar.
+   public/sonidos/ (rs6.mp3, f1.mp3, deportiva.mp3, cross.mp3, tmax.mp3) se usan en su lugar.
    ========================================================= */
 const ENGINE_SRC=`class Motor extends AudioWorkletProcessor{
  static get parameterDescriptors(){return[{name:'rpm',defaultValue:900},{name:'load',defaultValue:0},{name:'type',defaultValue:0}]}
@@ -832,7 +832,7 @@ const ENGINE_SRC=`class Motor extends AudioWorkletProcessor{
    const d=1.3+load*2.4+(type===2?0.8:0);o[n]=Math.tanh(s*d)/Math.tanh(d)*(0.42+0.58*load);}
   for(let c=1;c<out[0].length;c++)out[0][c].set(o);return true;}}
 registerProcessor('motor',Motor);`;
-const SND_TYPE={car:0,scooter:1,cross:2,f1:0},SND_FILE={car:'rs6',scooter:'maxiscooter',cross:'deportiva',f1:'f1'},SND_REF={car:2600,scooter:6500,cross:7000,f1:2600},SND_RPM={car:[750,6400],scooter:[1400,7900],cross:[1700,10300],f1:[2500,12500]};
+const SND_TYPE={car:0,scooter:1,cross:2,f1:0},SND_FILE={car:'rs6',scooter:'tmax',cross:'deportiva',f1:'f1'},SND_REF={car:2600,scooter:6500,cross:7000,f1:2600},SND_RPM={car:[750,6400],scooter:[1400,7900],cross:[1700,10300],f1:[2500,12500]};
 async function initAudio(){if(audio)return;const ac=new (window.AudioContext||window.webkitAudioContext)();const A={ac,ready:false,rpm:900,load:0,files:{},src:null,srcKey:null};audio=A;
   const noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=noiseBuf.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
   const noise=()=>{const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;s.start();return s;};
@@ -852,7 +852,7 @@ async function initAudio(){if(audio)return;const ac=new (window.AudioContext||wi
   A.puff=()=>{const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1800;const g=ac.createGain();g.gain.setValueAtTime(0.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.45);s.connect(f);f.connect(g);g.connect(A.master);s.start();s.stop(ac.currentTime+0.5);};
   try{const url=URL.createObjectURL(new Blob([ENGINE_SRC],{type:'application/javascript'}));await ac.audioWorklet.addModule(url);
     A.eng=new AudioWorkletNode(ac,'motor',{outputChannelCount:[1]});A.sg=ac.createGain();A.eng.connect(A.sg);A.sg.connect(A.lp);A.ready=true;}catch(e){console.warn('Motor sintetizado no disponible',e);}
-  // grabaciones propias: public/sonidos/<nombre>.mp3 (rs6, f1, deportiva, cross, maxiscooter). Si no está, suena el motor sintetizado.
+  // grabaciones propias: public/sonidos/<nombre>.mp3 (rs6, f1, deportiva, cross, tmax). Si no está, suena el motor sintetizado.
   for(const k of Object.keys(SND_FILE)){fetch(import.meta.env.BASE_URL+'sonidos/'+SND_FILE[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ac.decodeAudioData(b))
     .then(buf=>{if(buf)A.files[k]=[{buf,f0:SND_REF[k],byRpm:true}];}).catch(()=>{});}
   A.master.gain.setTargetAtTime(game.sound?0.9:0,ac.currentTime,0.1);}
