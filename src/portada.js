@@ -45,7 +45,7 @@ export function iniciarPortada() {
   const luzA = new THREE.PointLight('#2f7bff', 90, 18, 1.5); luzA.position.set(-5, 2.2, -2); scene.add(luzA);
   const luzB = new THREE.PointLight('#19d3ff', 70, 16, 1.5); luzB.position.set(5, 1.6, -3); scene.add(luzB);
   // suelo brillante con rejilla azul
-  const suelo = new THREE.Mesh(new THREE.CircleGeometry(140, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#05070b', roughness: 0.55, metalness: 0.35 }));
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(140, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#07090e' }));
   suelo.receiveShadow = true; scene.add(suelo);
   const rejilla = new THREE.GridHelper(120, 120, '#1d4fb8', '#12244a'); rejilla.position.y = 0.002; rejilla.material.transparent = true; rejilla.material.opacity = 0.35; scene.add(rejilla);
   // plataforma giratoria con anillo de luz

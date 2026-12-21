@@ -701,7 +701,7 @@ const rojoAzul=mt=>{if(!mt.color)return;const c=mt.color;if(c.r>0.02&&c.g<c.r*0.
 /* ---------- piloto: el mismo modelo en todos los vehículos ---------- */
 const PILOTO_URL=import.meta.env.BASE_URL+'modelos/piloto.glb';
 function ancla(padre,p){const o=new THREE.Object3D();o.position.fromArray(p);padre.add(o);return o;}
-function ponerPiloto(V,cfg){cargarPiloto(vehLoader(),PILOTO_URL).then(p=>{const c=cfg();V.tilt.add(p.raiz);p.poner(c);V.pose=c;V.poseBase={espalda:c.espalda||0,cabeza:c.cabeza||0,y:c.cadera[1],z:c.cadera[2]};V.piloto=p;if(V.rider)V.rider.visible=false;p.ojos(V.eye);V.eye.z+=0.03;})   // la vista desde el asiento sale de los ojos del piloto
+function ponerPiloto(V,cfg){cargarPiloto(vehLoader(),PILOTO_URL).then(p=>{const c=cfg();V.tilt.add(p.raiz);p.poner(c);V.pose=c;V.poseBase={espalda:c.espalda||0,cabeza:c.cabeza||0,recline:c.recline||0,y:c.cadera[1],z:c.cadera[2]};V.piloto=p;if(V.rider)V.rider.visible=false;p.ojos(V.eye);V.eye.z+=0.03;})   // la vista desde el asiento sale de los ojos del piloto
   .catch(e=>console.warn('No se pudo cargar el piloto',e));}
 
 /* ---------- Fórmula 1 (Mercedes W13 concept de vecarz, CC BY 4.0) ---------- */
@@ -738,7 +738,7 @@ function buildF1(){const root=new THREE.Group(),tilt=new THREE.Group();root.add(
 
 const suvV=buildSUV(),scooterV=buildScooter(),crossV=buildCross(),f1V=buildF1();
 const r1V=buildGlbBike({url:'r1.glb',rotY:Math.PI,len:2.06,a:0.7,b:0.705,r:[0.3,0.32],ruedas:o=>/Tire|Rims|Brake_Discs|Sprocket/.test(o.material.name),gira:o=>/^Forks$/.test(o.material.name),limpiar:o=>o.material.name==='Main_Decals',
-  p:{cadera:[0,0.9,-0.3],recline:-0.35,espalda:0.8,cabeza:-0.55,mano:[0.3,0.9,-0.36],pie:[0.18,0.42,-0.28],rodillas:[0.4,0.3,1]}});
+  p:{cadera:[0,0.9,-0.24],recline:-0.42,espalda:0.3,cabeza:-0.25,mano:[0.3,0.9,-0.36],pie:[0.18,0.42,-0.28],rodillas:[0.4,0.3,1]}});
 const yzV=buildGlbBike({url:'yz450f.glb',rotY:Math.PI/2,len:2.18,a:0.74,b:0.745,r:[0.36,0.345],ruedas:o=>/Backwheel/.test(o.material.name),
   p:{cadera:[0,1.0,-0.22],recline:-0.1,espalda:0.25,cabeza:-0.15,mano:[0.36,1.17,-0.35],pie:[0.2,0.42,-0.08]}});
 const crV=buildGlbBike({url:'crhonda.glb',rotY:Math.PI/2,len:2.17,a:0.74,b:0.745,r:[0.36,0.345],ruedas:o=>/rueda/.test(o.parent?o.parent.name:''),pintar:rojoAzul,
@@ -861,19 +861,22 @@ const touch={L:false,R:false,G:false,B:false};
    Los botones se traducen a las mismas teclas del teclado, así todo funciona igual; el stick izquierdo gira de forma progresiva
    y el derecho mueve la cámara. */
 const pad={activo:false,nombre:'',gas:0,freno:0,dir:0,prev:[],ejes:{}};
-const PAD_TECLAS={0:'Space',1:'KeyH',2:'ShiftLeft',3:'KeyV',4:'KeyZ',5:'KeyX',8:'KeyP',9:'Escape',10:'KeyT',11:'KeyB',12:'KeyC',13:'KeyR',14:'KeyM',15:'KeyF',17:'KeyP'};
+const PAD_TECLAS={0:'Space',1:'KeyC',2:'ShiftLeft',3:'KeyV',4:'KeyZ',5:'KeyX',8:'KeyP',9:'Escape',10:'KeyH',11:'KeyB',12:'KeyT',13:'KeyR',14:'KeyM',15:'KeyF',17:'KeyC'};
 const padTecla=(code,on)=>dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,key:code}));
 function pollPad(dt){const gps=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const g of gps)if(g&&g.connected){gp=g;break;}
   if(!gp){if(pad.activo){pad.activo=false;for(const c of['KeyW','KeyS','KeyQ','KeyE'])if(pad.ejes[c]){pad.ejes[c]=false;padTecla(c,false);}}return;}
   if(!pad.activo){pad.activo=true;pad.nombre=gp.id;toast('Mando conectado','Esquema de botones en Ajustes (botón Menú).',true);const t=$('padNombre');if(t)t.textContent=gp.id.replace(/\(.*\)/,'').trim()||'Mando';pintarMando(tipoMando(gp.id));}
   const B=i=>gp.buttons[i]?gp.buttons[i]:{pressed:false,value:0};
-  for(const i in PAD_TECLAS){const on=B(+i).pressed;if(on!==!!pad.prev[i]){padTecla(PAD_TECLAS[i],on);pad.prev[i]=on;}}
+  const menu=!$('ajustes').hidden||!$('intro').hidden||!$('result').hidden||!$('over').hidden;
+  for(const i in PAD_TECLAS){const on=B(+i).pressed;if(on!==!!pad.prev[i]){pad.prev[i]=on;if(menu&&on&&+i!==9)continue;padTecla(PAD_TECLAS[i],on);}}
+  if(menu){pad.gas=pad.freno=pad.dir=0;return;}
   pad.gas=B(7).value;pad.freno=B(6).value;
   const eje=(code,on)=>{if(on!==!!pad.ejes[code]){pad.ejes[code]=on;padTecla(code,on);}};
   eje('KeyW',pad.gas>(pad.ejes.KeyW?0.08:0.15));eje('KeyS',pad.freno>(pad.ejes.KeyS?0.08:0.15));
   const lx=gp.axes[0]||0;pad.dir=Math.abs(lx)<0.12?0:Math.sign(lx)*(Math.abs(lx)-0.12)/0.88;
   const rx=gp.axes[2]||0,ry=gp.axes[3]||0;
-  if(Math.abs(rx)>0.15||Math.abs(ry)>0.15){look.yaw-=rx*dt*2.6;look.pitch=clamp(look.pitch-ry*dt*1.6,-0.6,0.5);look.idle=0;}}
+  const zm=v=>Math.abs(v)<0.18?0:Math.sign(v)*((Math.abs(v)-0.18)/0.82)**2;   // zona muerta y respuesta suave
+  if(zm(rx)||zm(ry)){look.yaw+=zm(rx)*dt*1.25;look.pitch=clamp(look.pitch+zm(ry)*dt*0.7,-0.35,0.3);look.idle=0;}}
 for(const [id,k] of[['tL','L'],['tR','R'],['tG','G'],['tB','B']]){const el=$(id);const on=v=>e=>{e.preventDefault();touch[k]=v;el.classList.toggle('on',v);};
   el.addEventListener('pointerdown',on(true));el.addEventListener('pointerup',on(false));el.addEventListener('pointercancel',on(false));el.addEventListener('pointerleave',on(false));}
 function cycleCam(){game.cam=(game.cam+1)%3;toast(['Cámara de persecución','Vista desde el asiento','Vista aérea'][game.cam],'',true);}
@@ -881,7 +884,7 @@ function resetCar(){placeOnRoad(player.x,player.z,player.h);player.r=0;player.ge
 document.querySelectorAll('[data-veh]').forEach(b=>b.onclick=()=>setVehicle(b.dataset.veh));
 let ARC=true;try{ARC=localStorage.getItem(PFX+'fisica')!=='real';}catch(_){}
 function setPhys(a,quiet){ARC=a;try{localStorage.setItem(PFX+'fisica',a?'arcade':'real');}catch(_){}const b=$('bPhys');if(b)b.firstChild.textContent=a?'Física arcade':'Física real';if(!quiet)toast(a?'Física arcade':'Física realista',a?'Más agarre, giros rápidos y frenada fuerte.':'Agarre y frenada de un vehículo de calle.',true);}
-for(const [id,fn] of[['bPhys',()=>setPhys(!ARC)],['bMap',()=>toggleMap()],['bVeh',cycleVehicle],['bCam',cycleCam],['bReset',resetCar],['bSound',()=>toggleSound()],['bQual',()=>cycleQuality()]])$(id).onclick=()=>{fn();canvas.focus();};
+for(const [id,fn] of[['bPhys',()=>setPhys(!ARC)],['bMap',()=>toggleMap()],['bCam',cycleCam],['bReset',resetCar],['bSound',()=>toggleSound()],['bQual',()=>cycleQuality()]])$(id).onclick=()=>{fn();canvas.focus();};
 
 /* sonido */
 let audio=null,slip=0;
@@ -900,8 +903,9 @@ const ENGINE_SRC=`class Motor extends AudioWorkletProcessor{
    const fire=(pos,a)=>{if((pos-prev+1)%1<adv)this.p.push({t:0,a:a*(0.8+0.4*this.r()),pop:0});};
    if(type===0){const pat=[1,0.7,1,0.88,0.68,1,0.76,0.93];for(let k=0;k<8;k++)fire(k/8,pat[k]);}
    else if(type===1){fire(0,1);fire(0.375,0.9);}
+   else if(type===3){for(let k=0;k<6;k++)fire(k/6,0.85+0.15*((k*7)%3)/2);}
    else{if(!(rpm<2600&&this.r()<0.3))fire(0,1);}
-   const res=type===0?88+rpm*0.011:type===1?150+rpm*0.016:150+rpm*0.011;const tau=type===0?0.0075:type===1?0.0052:0.0048;let s=0;
+   const res=type===0?88+rpm*0.011:type===1?150+rpm*0.016:type===3?380+rpm*0.055:150+rpm*0.011;const tau=type===0?0.0075:type===1?0.0052:type===3?0.0021:0.0048;let s=0;
    for(let j=this.p.length-1;j>=0;j--){const q=this.p[j];const tt=q.t/sr;const e=Math.exp(-tt/(q.pop?0.014:tau));
      s+=q.a*e*(Math.sin(6.2832*res*tt)+0.55*Math.sin(6.2832*res*2.02*tt)+(type===2?0.45*Math.sin(6.2832*res*0.5*tt)+0.25*Math.sin(6.2832*res*1.5*tt):0.2*Math.sin(6.2832*res*0.5*tt))+(this.r()*2-1)*(q.pop?1.4:0.3+0.45*load));
      q.t++;if(e<0.003)this.p.splice(j,1);}
@@ -909,7 +913,7 @@ const ENGINE_SRC=`class Motor extends AudioWorkletProcessor{
    const d=1.3+load*2.4+(type===2?0.8:0);o[n]=Math.tanh(s*d)/Math.tanh(d)*(0.42+0.58*load);}
   for(let c=1;c<out[0].length;c++)out[0][c].set(o);return true;}}
 registerProcessor('motor',Motor);`;
-const SND_TYPE={car:0,scooter:1,cross:1,f1:0,r1:1,yz:2,cr:2},SND_FILE={car:null,scooter:null,cross:'deportiva',f1:'f1',r1:'deportiva',yz:'cross',cr:'cross'},SND_REF={car:2600,scooter:6500,cross:7000,f1:2600,r1:7000,yz:7000,cr:7000},SND_RPM={car:[750,6400],scooter:[1400,7900],cross:[1700,10300],f1:[2500,12500],r1:[1300,14000],yz:[1700,10300],cr:[1700,10300]};
+const SND_TYPE={car:0,scooter:1,cross:1,f1:3,r1:1,yz:2,cr:2},SND_FILE={car:null,scooter:null,cross:'deportiva',f1:null,r1:'deportiva',yz:'cross',cr:'cross'},SND_REF={car:2600,scooter:6500,cross:7000,f1:2600,r1:7000,yz:7000,cr:7000},SND_RPM={car:[750,6400],scooter:[1400,7900],cross:[1700,10300],f1:[2500,12500],r1:[1300,14000],yz:[1700,10300],cr:[1700,10300]};
 async function initAudio(){if(audio)return;const ac=new (window.AudioContext||window.webkitAudioContext)();const A={ac,ready:false,rpm:900,load:0,files:{},src:null,srcKey:null};audio=A;
   const noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=noiseBuf.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
   const noise=()=>{const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;s.start();return s;};
@@ -1187,9 +1191,10 @@ function stepPlayer(dt){const inp=game.started&&!game.over&&!game.mapOpen;const 
     dashT+=dt;if(dashT>0.12){dashT=0;V.V.drawDash(Math.abs(fs)*3.6,player.rpm,player.gear<0?'R':(!game.started?'P':'D'+player.gear),lastStreet);}}
   // en moto: al ir rápido acelerando el piloto se agacha sobre el depósito; al frenar se va incorporando poco a poco
   if(V.bike&&V.V.pose){const sp=Math.abs(fs),acel=(keys.KeyW||keys.ArrowUp||touch.G||pad.gas>0.2)&&game.started,fren=player.brakeP>0.3||keys.KeyS||keys.ArrowDown||touch.B||pad.freno>0.2;
-    const obj=fren?0:acel?clamp((sp-10)/26,0,1):player.tuck||0;player.tuck=lerp(player.tuck||0,obj,Math.min(1,dt*(fren?0.9:obj>(player.tuck||0)?1.8:0.5)));
-    const t=player.tuck,b=V.V.poseBase,c=V.V.pose,dep=VK==='scooter'?0.35:1;c.espalda=b.espalda+t*0.6*dep;c.cabeza=b.cabeza-t*0.3*dep;
-    if(V.V.piloto.raiz){V.V.piloto.raiz.position.y=b.y-t*0.05*dep;V.V.piloto.raiz.position.z=b.z-t*0.05*dep;}}
+    const obj=fren?0:acel?clamp((sp-3)/22,0,1):player.tuck||0;player.tuck=lerp(player.tuck||0,obj,Math.min(1,dt*(fren?0.9:obj>(player.tuck||0)?1.8:0.5)));
+    // tumbado: se inclina toda la espalda desde la cadera (no se encorva), adelanta el cuerpo y levanta la mirada; las manos siguen en los puños
+    const t=player.tuck,b=V.V.poseBase,c=V.V.pose,dep=VK==='scooter'?0.3:VK==='r1'?1.15:1;c.espalda=b.espalda+t*0.08*dep;c.cabeza=b.cabeza+t*0.35*dep;
+    const rz=V.V.piloto.raiz;if(rz){rz.rotation.x=-(b.recline-t*0.62*dep);rz.position.y=b.y-t*0.07*dep;rz.position.z=b.z+t*0.1*dep;}}
   if(V.V.piloto&&game.cam!==2)V.V.piloto.actualizar();   // manos al volante/manillar (no hace falta en la vista aérea)
   player.tailMat.color.copy(player.braking?C('#ff2a1a').multiplyScalar(2.5):C('#8a120c'));
   if(slip>1.4||(hb&&Math.abs(fs)>6&&!V.bike))addSkid();
@@ -1538,6 +1543,31 @@ $('mmwrap').onclick=openMap;
 // guía en el minimapa y seguimiento de la ruta mientras conduces
 function drawGuide(){if(BM.route){mg.strokeStyle='rgba(61,170,255,.95)';mg.lineWidth=5;mg.lineJoin='round';mg.lineCap='round';mg.beginPath();BM.route.forEach((p,i)=>{const x=(p[0]-minX)*MS,y=(p[1]-minZ)*MS;i?mg.lineTo(x,y):mg.moveTo(x,y);});mg.stroke();}
   for(const m of BM.markers){const act=BM.dest&&BM.dest[0]===m[0]&&BM.dest[1]===m[1];mg.fillStyle=act?'#3daaff':'#e0a526';mg.strokeStyle='#fff';mg.lineWidth=2;mg.beginPath();mg.arc((m[0]-minX)*MS,(m[1]-minZ)*MS,act?6:4.5,0,7);mg.fill();mg.stroke();}}
+/* ---------- línea guía en la calzada hacia la marca del mapa ----------
+   Azul normalmente; amarilla si vas algo rápido para la próxima curva y roja si vas demasiado rápido. */
+const guiaMat=new THREE.MeshBasicMaterial({color:'#2f8bff',transparent:true,opacity:0.82,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+const guia=new THREE.Mesh(new THREE.BufferGeometry(),guiaMat);guia.frustumCulled=false;guia.renderOrder=3;guia.visible=false;scene.add(guia);
+const guiaAltura=new Map();let guiaT=0,guiaRuta=null;const G_AZUL=new THREE.Color('#2f8bff'),G_AMAR=new THREE.Color('#ffd23a'),G_ROJO=new THREE.Color('#ff3247'),_gc=new THREE.Color();
+function alturaGuia(x,z){const k=Math.round(x/3)+','+Math.round(z/3);let y=guiaAltura.get(k);if(y===undefined){y=groundAt(x,z,player.gy+40,160);if(y===null)return player.gy;guiaAltura.set(k,y);if(guiaAltura.size>6000)guiaAltura.clear();}return y;}
+function updateGuia3D(dt,fs){const R=BM.route;if(!R||R.length<2||!game.started){guia.visible=false;return;}
+  guiaT-=dt;
+  if(guiaT<=0||guiaRuta!==R){guiaT=0.25;guiaRuta=R;
+    // tramo de ruta desde el punto más cercano, unos 320 m, cada 2,5 m
+    let bi=0,bd=1e18;for(let i=0;i<R.length;i++){const d=(R[i][0]-player.x)**2+(R[i][1]-player.z)**2;if(d<bd){bd=d;bi=i;}}
+    const P=[];let acc=0;for(let i=Math.max(0,bi);i<R.length-1&&acc<320;i++){const ax=R[i][0],az=R[i][1],bx=R[i+1][0],bz=R[i+1][1],L=Math.hypot(bx-ax,bz-az);if(L<0.01)continue;
+      for(let t=0;t<L;t+=2.5){P.push([ax+(bx-ax)*t/L,az+(bz-az)*t/L]);}acc+=L;}
+    const last=R[R.length-1];if(acc<320)P.push([last[0],last[1]]);
+    if(P.length<2){guia.visible=false;return;}
+    const W=0.6,pos=new Float32Array(P.length*6),idx=[];
+    for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+      const y=alturaGuia(P[i][0],P[i][1])+0.09;pos.set([P[i][0]-tz*W,y,P[i][1]+tx*W,P[i][0]+tz*W,y,P[i][1]-tx*W],i*6);if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);guia.geometry.dispose();guia.geometry=g;guia.visible=true;
+    // curva más cerrada en lo que vas a recorrer en unos 4 s: velocidad segura con el agarre del vehículo
+    const sp=Math.abs(fs),mira=clamp(sp*4,30,220);let rmin=1e9,d=0;
+    for(let i=4;i<P.length-4&&d<mira;i++){d+=2.5;const a=P[i-4],b=P[i],c=P[i+4];const a1=Math.atan2(b[1]-a[1],b[0]-a[0]),a2=Math.atan2(c[1]-b[1],c[0]-b[0]);let da=Math.abs(a2-a1);if(da>Math.PI)da=2*Math.PI-da;if(da>0.02)rmin=Math.min(rmin,10/da);}
+    const mu=VV.mu*(ARC?1.45:1)*0.85,vs=Math.sqrt(mu*9.81*Math.max(rmin,4)),q=sp/vs;
+    guia.userData.col=q>1.05?G_ROJO:q>0.82?G_AMAR:G_AZUL;}
+  if(guia.userData.col){_gc.copy(guiaMat.color).lerp(guia.userData.col,Math.min(1,dt*6));guiaMat.color.copy(_gc);}}
 function updateGuide(dt){$('bmGo').hidden=!BM.dest;if(game.mapOpen){drawBigMap();return;}if(!BM.dest||!BM.route){$('dest').hidden=true;return;}BM.chk+=dt;
   const dEnd=Math.hypot(player.x-BM.dest[0],player.z-BM.dest[1]);if(dEnd<22){toast('Has llegado','Estás en la marca.',true);setDest(null);$('dest').hidden=true;return;}
   if(BM.chk>1){BM.chk=0;// recorta lo ya recorrido y recalcula si te sales
@@ -1554,7 +1584,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   if(tiles){camera.updateMatrixWorld();tiles.update();tryCalibrate();}
   slowT+=dt;if(slowT>1){slowT=0;updateAttribution();}
   hudT+=dt;if(hudT>0.05){hudT=0;$('kmh').textContent=Math.round(Math.abs(fs)*3.6);spdEl.style.setProperty('--v',Math.min(1,Math.abs(fs)*3.6/260).toFixed(3));$('gear').textContent=VV.bike?(fs<-0.3?'R':(Math.abs(fs)<0.3?'N':'D')):(player.gear<0?'R':'D'+player.gear);drawMinimap();}
-  updateAudio(dt,fs);updateGuide(dt);updateSnap(dt);
+  updateAudio(dt,fs);updateGuide(dt);updateGuia3D(dt,fs);updateSnap(dt);
   fpsN++;const now=performance.now();if(now-fpsT0>=1000){const fps=Math.round(fpsN*1000/(now-fpsT0));fpsN=0;fpsT0=now;$('fps').textContent=fps+' FPS';
     if(warm>6){if(fps<40&&dyn>0.6){dyn=Math.max(0.6,+(dyn-0.1).toFixed(2));setPR();}else if(fps>57&&dyn<1){dyn=Math.min(1,+(dyn+0.05).toFixed(2));setPR();}}}
   renderer.render(scene,camera);}

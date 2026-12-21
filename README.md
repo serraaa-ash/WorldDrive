@@ -5,6 +5,8 @@ Simulador de conducción en el navegador por calles reales de cualquier sitio de
 ## Cómo se juega
 
 - **Elige vehículo en el garaje:** baja por la portada hasta el garaje y elige entre Audi RS6, Fórmula 1, Yamaha TMAX, Honda Africa Twin, Yamaha R1, Yamaha YZ450F y Honda CR. Dentro del juego cambias con la tecla V.
+- **Mando:** funciona con mandos de PS4, PS5 y Xbox (y cualquiera compatible). En Ajustes (Esc o el botón Options/Menú) sale el esquema del mando conectado, y los menús se manejan con la cruceta, ✕/A para pulsar y ○/B para volver.
+- **Línea guía:** al marcar un destino en el mapa aparece una línea en la calzada: azul normalmente, amarilla si vas algo rápido para la próxima curva y roja si vas demasiado rápido.
 - **Elige la calle:** escríbela en el buscador de la pantalla de inicio. Si hay varias ciudades con una calle así, sale la lista y eliges dónde empezar. El juego descarga en ese momento las calles, semáforos, edificios y árboles de 1,2 km a la redonda (puede tardar de 10 segundos a un minuto según la zona y la conexión).
 - **Recientes:** el botón «Recientes» enseña las calles que has elegido antes (las 15 últimas), para volver a empezar en ellas sin buscar.
 - **Marcas y rutas:** en el mapa grande, clic para poner una marca; la ruta por carretera se dibuja en el minimapa y en el mapa (dentro de la zona cargada la calcula el juego; fuera, el servicio OSRM de OpenStreetMap). El botón «Ir a la marca» te teletransporta allí.
@@ -20,6 +22,7 @@ https://serraaa-ash.github.io/WorldDrive/ — no hace falta instalar nada.
 ## Archivos
 
 - `src/inicio.js`: pantalla de inicio, buscador de calles y recientes.
+- `src/mando.js`, `src/mando-menu.js`: esquemas del mando para Ajustes y manejo de los menús con el mando.
 - `src/portada.js`: portada del menú (garaje en 3D con el vehículo elegido, scroll suave con Lenis y animaciones con GSAP).
 - `src/osm-vivo.js`: búsqueda (Nominatim), descarga de la zona (Overpass), altura del terreno (Open-Meteo) y conversión de OpenStreetMap a datos del juego.
 - `src/juego.js`: el juego.

@@ -1,6 +1,7 @@
 // WorldDrive: pantalla de inicio. Se busca una calle de cualquier país (o una reciente) y se descarga esa zona en directo.
 import { buscarCalle, prepararCalle, RADIO } from './osm-vivo.js';
 import { iniciarPortada } from './portada.js';
+import { iniciarMandoMenu } from './mando-menu.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function abrirJuego(cfg) {
@@ -11,6 +12,7 @@ function abrirJuego(cfg) {
 }
 /* ---------- portada animada (garaje en 3D) ---------- */
 let portada = null;
+iniciarMandoMenu();
 try { portada = iniciarPortada(); } catch (e) { console.warn('Portada sin 3D', e); }
 /* ---------- calles recientes (las que has elegido antes, la última primero) ---------- */
 const REC = 'spain-recientes', MAXREC = 15;
