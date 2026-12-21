@@ -810,7 +810,7 @@ let audio=null,slip=0;
 /* =========================================================
    SONIDO: motores sintetizados por tipo de motor (V8 biturbo, bicilíndrico 270°, 2 tiempos)
    + neumáticos, viento, claxon e intermitente. Si pones grabaciones propias en
-   public/sonidos/ (todoterreno.mp3, maxiscooter.mp3, cross.mp3) se usan en su lugar.
+   public/sonidos/ (rs6.mp3, f1.mp3, deportiva.mp3, cross.mp3, maxiscooter.mp3) se usan en su lugar.
    ========================================================= */
 const ENGINE_SRC=`class Motor extends AudioWorkletProcessor{
  static get parameterDescriptors(){return[{name:'rpm',defaultValue:900},{name:'load',defaultValue:0},{name:'type',defaultValue:0}]}
@@ -832,7 +832,7 @@ const ENGINE_SRC=`class Motor extends AudioWorkletProcessor{
    const d=1.3+load*2.4+(type===2?0.8:0);o[n]=Math.tanh(s*d)/Math.tanh(d)*(0.42+0.58*load);}
   for(let c=1;c<out[0].length;c++)out[0][c].set(o);return true;}}
 registerProcessor('motor',Motor);`;
-const SND_TYPE={car:0,scooter:1,cross:2,f1:0},SND_FILE={car:'todoterreno',scooter:'maxiscooter',cross:'cross',f1:'todoterreno'},SND_REF={car:2600,scooter:6500,cross:7000,f1:2600},SND_RPM={car:[750,6400],scooter:[1400,7900],cross:[1700,10300],f1:[2500,12500]};
+const SND_TYPE={car:0,scooter:1,cross:2,f1:0},SND_FILE={car:'rs6',scooter:'maxiscooter',cross:'deportiva',f1:'f1'},SND_REF={car:2600,scooter:6500,cross:7000,f1:2600},SND_RPM={car:[750,6400],scooter:[1400,7900],cross:[1700,10300],f1:[2500,12500]};
 async function initAudio(){if(audio)return;const ac=new (window.AudioContext||window.webkitAudioContext)();const A={ac,ready:false,rpm:900,load:0,files:{},src:null,srcKey:null};audio=A;
   const noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=noiseBuf.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
   const noise=()=>{const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;s.start();return s;};
@@ -852,10 +852,9 @@ async function initAudio(){if(audio)return;const ac=new (window.AudioContext||wi
   A.puff=()=>{const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1800;const g=ac.createGain();g.gain.setValueAtTime(0.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.45);s.connect(f);f.connect(g);g.connect(A.master);s.start();s.stop(ac.currentTime+0.5);};
   try{const url=URL.createObjectURL(new Blob([ENGINE_SRC],{type:'application/javascript'}));await ac.audioWorklet.addModule(url);
     A.eng=new AudioWorkletNode(ac,'motor',{outputChannelCount:[1]});A.sg=ac.createGain();A.eng.connect(A.sg);A.sg.connect(A.lp);A.ready=true;}catch(e){console.warn('Motor sintetizado no disponible',e);}
-  // banco de bucles grabados: varios trozos a distintas vueltas por vehículo (public/sonidos/banco.json)
-  fetch(import.meta.env.BASE_URL+'sonidos/banco.json').then(r=>r.ok?r.json():null).then(async B=>{if(!B)return;for(const k of Object.keys(SND_FILE)){const list=B[SND_FILE[k]];if(!list||!list.length)continue;
-      const items=[];for(const it of list){try{const buf=await fetch(import.meta.env.BASE_URL+'sonidos/'+it.f).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b));items.push({buf,f0:it.rpm||it.f0,byRpm:!!it.rpm});}catch(_){}}
-      if(items.length)A.files[k]=items.sort((a,b)=>a.f0-b.f0);}}).catch(()=>{});
+  // grabaciones propias: public/sonidos/<nombre>.mp3 (rs6, f1, deportiva, cross, maxiscooter). Si no está, suena el motor sintetizado.
+  for(const k of Object.keys(SND_FILE)){fetch(import.meta.env.BASE_URL+'sonidos/'+SND_FILE[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ac.decodeAudioData(b))
+    .then(buf=>{if(buf)A.files[k]=[{buf,f0:SND_REF[k],byRpm:true}];}).catch(()=>{});}
   A.master.gain.setTargetAtTime(game.sound?0.9:0,ac.currentTime,0.1);}
 function toggleSound(force){game.sound=force!==undefined?force:!game.sound;try{localStorage.setItem(PFX+'sonido',game.sound?'on':'off');}catch(_){}
   if(game.sound&&!audio)initAudio();if(audio){if(audio.ac.state==='suspended')audio.ac.resume();audio.master.gain.setTargetAtTime(game.sound?0.9:0,audio.ac.currentTime,0.08);}

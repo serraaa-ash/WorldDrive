@@ -1,12 +1,14 @@
 SONIDOS PROPIOS (opcional)
 
 El juego trae los motores sintetizados. Si quieres usar grabaciones reales,
-pon aqui archivos MP3 con estos nombres exactos:
+sube aqui archivos MP3 con estos nombres exactos:
 
-  todoterreno.mp3   -> motor del todoterreno (grabado a unas 3000 rpm constantes)
-  maxiscooter.mp3   -> motor del maxiscooter (a unas 5500 rpm constantes)
-  cross.mp3         -> motor de la moto de cross (a unas 8000 rpm constantes)
+  rs6.mp3          -> Audi RS6 (grabado a unas 2600 rpm constantes)
+  f1.mp3           -> Formula 1 (a unas 2600 rpm de referencia)
+  deportiva.mp3    -> motos grandes: Yamaha R1 y Honda Africa Twin (a unas 7000 rpm)
+  cross.mp3        -> motos de cross (a unas 7000 rpm)
+  maxiscooter.mp3  -> maxiscooter (a unas 6500 rpm)
 
 Lo ideal es un trozo de 2 a 5 segundos de motor a regimen constante, sin cortes,
 que se pueda repetir en bucle. El juego le cambia el tono segun las revoluciones.
-Recarga la pagina (Ctrl + F5) despues de anadirlos.
+Si falta alguno, ese vehiculo usa el motor sintetizado.
